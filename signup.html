@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up | UniGig — Part-Time Job Finder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="auth.css" />
+</head>
+<body>
+  <!-- Top Navigation -->
+  <header class="top-nav">
+    <div class="top-nav-inner">
+      <a href="login.html" class="nav-brand" aria-label="UniGig Part-Time Job Finder">
+        <span class="nav-brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+            <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path>
+            <path d="M12 12v.01"></path>
+          </svg>
+        </span>
+        <span class="nav-brand-copy">
+          <strong>Uni<span>Gig</span></strong>
+          <small>Part-Time Job Finder</small>
+        </span>
+      </a>
+
+      <nav class="nav-actions" aria-label="Authentication Navigation">
+        <a href="login.html" class="nav-pill">Login</a>
+        <a href="signup.html" class="nav-pill is-active" aria-current="page">Sign Up</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <section class="auth-card" aria-label="Sign Up Form Section">
+      <!-- Left Artisanal Pastel Showcase with Hiring Illustration -->
+      <aside class="showcase-panel">
+        <div class="showcase-glow showcase-glow--top" aria-hidden="true"></div>
+        <div class="showcase-glow showcase-glow--bottom" aria-hidden="true"></div>
+
+        <div class="showcase-content">
+          <span class="showcase-tag">Join UniGig &bull; Job Seekers &amp; Companies</span>
+          <h1>Start your <span>part-time career</span> or hire reliable talent.</h1>
+          <p>
+            Choose whether you are looking for flexible part-time gigs or hiring dependable candidates for your business.
+          </p>
+
+          <!-- Job-Portal Onboarding Illustration (Pastel Pistachio, Apricot-Clay & Buttercream) -->
+          <div class="illustration-box" aria-hidden="true">
+            <svg viewBox="0 0 420 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="18" y="18" width="384" height="224" rx="18" fill="#FFFDFB" stroke="#D5D0C3" stroke-width="1.5" />
+
+              <!-- Connection Path -->
+              <path d="M148 128H272" stroke="#E2A082" stroke-width="2.5" stroke-dasharray="6 6" stroke-linecap="round" />
+              <circle cx="210" cy="128" r="18" fill="#F3E3B8" stroke="#E4CF98" stroke-width="1.5" />
+              <path d="M203 128L208 133L218 123" stroke="#2B312A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+
+              <!-- Left Card: Job Seeker -->
+              <rect x="36" y="48" width="132" height="162" rx="14" fill="#F6F3EC" stroke="#E2A082" stroke-opacity="0.7" />
+              <circle cx="102" cy="88" r="22" fill="#FAE9DF" stroke="#E2A082" stroke-width="1.8" />
+              <circle cx="102" cy="83" r="7" fill="#2B312A" />
+              <path d="M88 102C91.5 95.5 96.3 93 102 93C107.7 93 112.5 95.5 116 102" stroke="#2B312A" stroke-width="2.2" stroke-linecap="round" />
+              <rect x="64" y="124" width="76" height="9" rx="4.5" fill="#2B312A" />
+              <rect x="74" y="140" width="56" height="7" rx="3.5" fill="#8C9388" />
+              <rect x="58" y="164" width="88" height="26" rx="13" fill="#EEB9A0" />
+              <rect x="77" y="175" width="50" height="4" rx="2" fill="#2B312A" />
+
+              <!-- Right Card: Company -->
+              <rect x="252" y="48" width="132" height="162" rx="14" fill="#E1E8EA" stroke="#CBD6D9" />
+              <rect x="294" y="68" width="48" height="46" rx="10" fill="#FFFDFB" stroke="#C7D4BD" stroke-width="1.5" />
+              <!-- Building Icon -->
+              <path d="M306 102V82L318 76V102" stroke="#9E4F34" stroke-width="2" stroke-linejoin="round" />
+              <path d="M318 102V86L330 91V102" stroke="#2B312A" stroke-width="2" stroke-linejoin="round" />
+              <line x1="302" y1="102" x2="334" y2="102" stroke="#2B312A" stroke-width="2" stroke-linecap="round" />
+              <rect x="280" y="126" width="76" height="9" rx="4.5" fill="#2B312A" />
+              <rect x="290" y="142" width="56" height="7" rx="3.5" fill="#6F7873" />
+              <rect x="274" y="164" width="88" height="26" rx="13" fill="#DCE5D4" stroke="#B4C4A8" />
+              <rect x="293" y="175" width="50" height="4" rx="2" fill="#2B312A" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="showcase-footer">
+          <span>Fast onboarding for <strong>Seekers</strong> &amp; <strong>Companies</strong></span>
+          <span>&copy; 2026 UniGig</span>
+        </div>
+      </aside>
+
+      <!-- Right White / Ivory Sign Up Form Panel -->
+      <section class="form-panel">
+        <div class="mobile-hero-strip">
+          <div>
+            <strong>Create Your UniGig Account</strong>
+            <span>Register as a Job Seeker or Hiring Company</span>
+          </div>
+          <svg viewBox="0 0 24 24" fill="none" stroke="#9E4F34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="8.5" cy="7" r="4"></circle>
+            <line x1="20" y1="8" x2="20" y2="14"></line>
+            <line x1="23" y1="11" x2="17" y2="11"></line>
+          </svg>
+        </div>
+
+        <div class="form-header">
+          <h2>Create an account</h2>
+          <p id="signupSubtitle">Create your Job Seeker account to apply for part-time opportunities.</p>
+        </div>
+
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+        <!-- Account Type Selector (Job Seeker & Company ONLY) -->
+        <fieldset class="account-type-group">
+          <legend class="field-label">Select Account Type</legend>
+          <div class="account-type-grid" role="radiogroup" aria-label="Account Type">
+            <label class="account-type-option">
+              <input type="radio" name="signupAccountType" value="Job Seeker" checked />
+              <span class="account-type-card">
+                <span class="account-type-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                </span>
+                <span class="account-type-copy">
+                  <strong>Job Seeker</strong>
+                  <small>Find part-time gigs</small>
+                </span>
+              </span>
+            </label>
+
+            <label class="account-type-option">
+              <input type="radio" name="signupAccountType" value="Company" />
+              <span class="account-type-card">
+                <span class="account-type-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 21h18"></path>
+                    <path d="M5 21V7l8-4v18"></path>
+                    <path d="M19 21V11l-6-4"></path>
+                  </svg>
+                </span>
+                <span class="account-type-copy">
+                  <strong>Company</strong>
+                  <small>Hire part-time talent</small>
+                </span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- JOB SEEKER FORM -->
+        <form id="jobSeekerForm" class="auth-form" novalidate>
+          <div class="form-field">
+            <label for="jsFullName" class="field-label">Full Name</label>
+            <div class="input-wrapper">
+              <span class="input-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+              </span>
+              <input type="text" id="jsFullName" name="fullName" placeholder="e.g., Arjun Menon" autocomplete="name" required />
+            </div>
+            <p id="jsFullNameError" class="field-error" aria-live="polite"></p>
+          </div>
+
+          <div class="field-grid-2">
+            <div class="form-field">
+              <label for="jsEmail" class="field-label">Email</label>
+              <div class="input-wrapper">
+                <span class="input-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                  </svg>
+                </span>
+                <input type="email" id="jsEmail" name="email" placeholder="you@example.com" autocomplete="email" required />
+              </div>
+              <p id="jsEmailError" class="field-error" aria-live="polite"></p>
+            </div>
+
+            <div class="form-field">
+              <label for="jsPhone" class="field-label">Phone Number</label>
+              <div class="input-wrapper">
+                <span class="input-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                  </svg>
+                </span>
+                <input type="tel" id="jsPhone" name="phone" placeholder="+91 98765 43210" autocomplete="tel" required />
+              </div>
+              <p id="jsPhoneError" class="field-error" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <div class="field-grid-2">
+            <div class="form-field">
+              <label for="jsPassword" class="field-label">Password</label>
+              <div class="input-wrapper">
+                <span class="input-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                  </svg>
+                </span>
+                <input type="password" id="jsPassword" name="password" class="has-toggle" placeholder="Min. 6 characters" autocomplete="new-password" required />
+                <button type="button" class="password-toggle" data-target="jsPassword" aria-label="Show password" aria-pressed="false" title="Show password">
+                  <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                    <path d="m1 1 22 22"></path>
+                    <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path>
+                  </svg>
+                </button>
+              </div>
+              <p id="jsPasswordError" class="field-error" aria-live="polite"></p>
+            </div>
+
+            <div class="form-field">
+              <label for="jsConfirmPassword" class="field-label">Confirm Password</label>
+              <div class="input-wrapper">
+                <span class="input-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    <path d="m9 12 2 2 4-4"></path>
+                  </svg>
+                </span>
+                <input type="password" id="jsConfirmPassword" name="confirmPassword" class="has-toggle" placeholder="Re-enter password" autocomplete="new-password" required />
+                <button type="button" class="password-toggle" data-target="jsConfirmPassword" aria-label="Show password" aria-pressed="false" title="Show password">
+                  <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                    <path d="m1 1 22 22"></path>
+                    <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path>
+                  </svg>
+                </button>
+              </div>
+              <p id="jsConfirmPasswordError" class="field-error" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <button type="submit" id="jsSubmitBtn" class="btn-primary">
+            <span class="btn-text">Create Job Seeker Account</span>
+            <span class="btn-spinner" aria-hidden="true" hidden></span>
+          </button>
+        </form>
+
+        <!-- COMPANY FORM -->
+        <form id="companyForm" class="auth-form" novalidate hidden>
+          <div class="form-field">
+            <label for="coName" class="field-label">Company Name</label>
+            <div class="input-wrapper">
+              <span class="input-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 21h18"></path>
+                  <path d="M5 21V7l8-4v18"></path>
+                  <path d="M19 21V11l-6-4"></path>
+                </svg>
+              </span>
+              <input type="text" id="coName" name="companyName" placeholder="e.g., Horizon Retail Pvt Ltd" autocomplete="organization" required />
+            </div>
+            <p id="coNameError" class="field-error" aria-live="polite"></p>
+          </div>
+
+          <div class="field-grid-2">
+            <div class="form-field">
+              <label for="coEmail" class="field-label">Email</label>
+              <div class="input-wrapper">
+                <span class="input-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                  </svg>
+                </span>
+                <input type="email" id="coEmail" name="companyEmail" placeholder="hr@company.com" autocomplete="email" required />
+              </div>
+              <p id="coEmailError" class="field-error" aria-live="polite"></p>
+            </div>
+
+            <div class="form-field">
+              <label for="coPhone" class="field-label">Phone Number</label>
+              <div class="input-wrapper">
+                <span class="input-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                  </svg>
+                </span>
+                <input type="tel" id="coPhone" name="companyPhone" placeholder="+91 484 234 5678" autocomplete="tel" required />
+              </div>
+              <p id="coPhoneError" class="field-error" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="coAddress" class="field-label">Company Address</label>
+            <div class="input-wrapper">
+              <span class="input-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+              </span>
+              <input type="text" id="coAddress" name="companyAddress" placeholder="Street, City, State, PIN" autocomplete="street-address" required />
+            </div>
+            <p id="coAddressError" class="field-error" aria-live="polite"></p>
+          </div>
+
+          <div class="field-grid-2">
+            <div class="form-field">
+              <label for="coPassword" class="field-label">Password</label>
+              <div class="input-wrapper">
+                <span class="input-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                  </svg>
+                </span>
+                <input type="password" id="coPassword" name="companyPassword" class="has-toggle" placeholder="Min. 6 characters" autocomplete="new-password" required />
+                <button type="button" class="password-toggle" data-target="coPassword" aria-label="Show password" aria-pressed="false" title="Show password">
+                  <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                    <path d="m1 1 22 22"></path>
+                    <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path>
+                  </svg>
+                </button>
+              </div>
+              <p id="coPasswordError" class="field-error" aria-live="polite"></p>
+            </div>
+
+            <div class="form-field">
+              <label for="coConfirmPassword" class="field-label">Confirm Password</label>
+              <div class="input-wrapper">
+                <span class="input-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    <path d="m9 12 2 2 4-4"></path>
+                  </svg>
+                </span>
+                <input type="password" id="coConfirmPassword" name="companyConfirmPassword" class="has-toggle" placeholder="Re-enter password" autocomplete="new-password" required />
+                <button type="button" class="password-toggle" data-target="coConfirmPassword" aria-label="Show password" aria-pressed="false" title="Show password">
+                  <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                  <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
+                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
+                    <path d="m1 1 22 22"></path>
+                    <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path>
+                  </svg>
+                </button>
+              </div>
+              <p id="coConfirmPasswordError" class="field-error" aria-live="polite"></p>
+            </div>
+          </div>
+
+          <button type="submit" id="coSubmitBtn" class="btn-primary">
+            <span class="btn-text">Create Company Account</span>
+            <span class="btn-spinner" aria-hidden="true" hidden></span>
+          </button>
+        </form>
+
+        <p class="switch-footer">
+          Already have an account?
+          <a href="login.html" class="text-link">Login</a>
+        </p>
+      </section>
+    </section>
+  </main>
+
+  <script src="auth.js"></script>
+</body>
+</html>
