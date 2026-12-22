@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sign Up | UniGig — Part-Time Job Finder</title>
+  <title>Sign Up | UNIGIG — Part-Time Job Finder for Students</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -13,10 +13,12 @@
   <link rel="stylesheet" href="auth.css" />
 </head>
 <body>
-  <!-- Top Navigation -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Top Linen Navigation -->
   <header class="top-nav">
     <div class="top-nav-inner">
-      <a href="login.html" class="nav-brand" aria-label="UniGig Part-Time Job Finder">
+      <a href="index.html" class="nav-brand" aria-label="UNIGIG Home">
         <span class="nav-brand-badge" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
@@ -25,81 +27,130 @@
           </svg>
         </span>
         <span class="nav-brand-copy">
-          <strong>Uni<span>Gig</span></strong>
+          <strong>UNI<span>GIG</span></strong>
           <small>Part-Time Job Finder</small>
         </span>
       </a>
 
-      <nav class="nav-actions" aria-label="Authentication Navigation">
-        <a href="login.html" class="nav-pill">Login</a>
-        <a href="signup.html" class="nav-pill is-active" aria-current="page">Sign Up</a>
+      <button
+        type="button"
+        id="mobileMenuToggle"
+        class="mobile-menu-toggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="primaryNav"
+      >
+        <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="17" x2="20" y2="17"></line>
+        </svg>
+        <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" hidden>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+        </svg>
+      </button>
+
+      <nav id="primaryNav" class="navbar-nav" aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="index.html#jobs" class="nav-link">Find Jobs</a></li>
+          <li><a href="index.html#emergency-gigs" class="nav-link">Emergency Gigs</a></li>
+          <li><a href="index.html#about" class="nav-link">About Us</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <a href="login.html" class="nav-pill">Login</a>
+          <a href="signup.html" class="nav-pill is-active" aria-current="page">Sign Up</a>
+        </div>
       </nav>
     </div>
   </header>
 
-  <main class="auth-main">
+  <main id="main-content" class="auth-main">
     <section class="auth-card" aria-label="Sign Up Form Section">
-      <!-- Left Artisanal Pastel Showcase with Hiring Illustration -->
+      <!-- Left Pastel Pistachio Showcase Panel with Hiring Illustration -->
       <aside class="showcase-panel">
         <div class="showcase-glow showcase-glow--top" aria-hidden="true"></div>
         <div class="showcase-glow showcase-glow--bottom" aria-hidden="true"></div>
 
         <div class="showcase-content">
-          <span class="showcase-tag">Join UniGig &bull; Job Seekers &amp; Companies</span>
+          <span class="showcase-tag">Join UNIGIG &bull; Job Seekers &amp; Companies</span>
           <h1>Start your <span>part-time career</span> or hire reliable talent.</h1>
           <p>
             Choose whether you are looking for flexible part-time gigs or hiring dependable candidates for your business.
           </p>
 
-          <!-- Job-Portal Onboarding Illustration (Pastel Pistachio, Apricot-Clay & Buttercream) -->
+          <!-- Job-Portal Onboarding Illustration (Pistachio, Apricot-Clay, Buttercup & Mineral Mist) -->
           <div class="illustration-box" aria-hidden="true">
             <svg viewBox="0 0 420 260" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="18" y="18" width="384" height="224" rx="18" fill="#FFFDFB" stroke="#D5D0C3" stroke-width="1.5" />
+              <rect x="18" y="18" width="384" height="224" rx="18" fill="#FFFDFB" stroke="#DFD9CC" stroke-width="1.5" />
+              <rect x="18" y="18" width="384" height="10" rx="5" fill="#EBE6DA" />
 
               <!-- Connection Path -->
-              <path d="M148 128H272" stroke="#E2A082" stroke-width="2.5" stroke-dasharray="6 6" stroke-linecap="round" />
-              <circle cx="210" cy="128" r="18" fill="#F3E3B8" stroke="#E4CF98" stroke-width="1.5" />
-              <path d="M203 128L208 133L218 123" stroke="#2B312A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M156 130H264" stroke="#E2A082" stroke-width="2.5" stroke-dasharray="6 6" stroke-linecap="round" />
+              <circle cx="210" cy="130" r="20" fill="#F3E3B8" stroke="#E3D09E" stroke-width="2" />
+              <path d="M202 130L207.5 135.5L219 124" stroke="#2B312A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
 
               <!-- Left Card: Job Seeker -->
-              <rect x="36" y="48" width="132" height="162" rx="14" fill="#F6F3EC" stroke="#E2A082" stroke-opacity="0.7" />
-              <circle cx="102" cy="88" r="22" fill="#FAE9DF" stroke="#E2A082" stroke-width="1.8" />
-              <circle cx="102" cy="83" r="7" fill="#2B312A" />
-              <path d="M88 102C91.5 95.5 96.3 93 102 93C107.7 93 112.5 95.5 116 102" stroke="#2B312A" stroke-width="2.2" stroke-linecap="round" />
-              <rect x="64" y="124" width="76" height="9" rx="4.5" fill="#2B312A" />
-              <rect x="74" y="140" width="56" height="7" rx="3.5" fill="#8C9388" />
-              <rect x="58" y="164" width="88" height="26" rx="13" fill="#EEB9A0" />
-              <rect x="77" y="175" width="50" height="4" rx="2" fill="#2B312A" />
+              <rect x="36" y="48" width="134" height="164" rx="15" fill="#F6F3EC" stroke="#E2A082" stroke-opacity="0.7" stroke-width="1.4" />
+              <circle cx="103" cy="89" r="23" fill="#FAE9DF" stroke="#E2A082" stroke-width="1.8" />
+              <circle cx="103" cy="83" r="7" fill="#2B312A" />
+              <path d="M89 103C92.5 96.5 97.3 94 103 94C108.7 94 113.5 96.5 117 103" stroke="#2B312A" stroke-width="2.2" stroke-linecap="round" />
+              <rect x="65" y="126" width="76" height="9" rx="4.5" fill="#2B312A" />
+              <rect x="75" y="142" width="56" height="7" rx="3.5" fill="#8E968A" />
+              <rect x="59" y="166" width="88" height="26" rx="13" fill="#EEB9A0" />
+              <rect x="78" y="177" width="50" height="4" rx="2" fill="#2B312A" />
 
               <!-- Right Card: Company -->
-              <rect x="252" y="48" width="132" height="162" rx="14" fill="#E1E8EA" stroke="#CBD6D9" />
-              <rect x="294" y="68" width="48" height="46" rx="10" fill="#FFFDFB" stroke="#C7D4BD" stroke-width="1.5" />
-              <!-- Building Icon -->
-              <path d="M306 102V82L318 76V102" stroke="#9E4F34" stroke-width="2" stroke-linejoin="round" />
-              <path d="M318 102V86L330 91V102" stroke="#2B312A" stroke-width="2" stroke-linejoin="round" />
-              <line x1="302" y1="102" x2="334" y2="102" stroke="#2B312A" stroke-width="2" stroke-linecap="round" />
-              <rect x="280" y="126" width="76" height="9" rx="4.5" fill="#2B312A" />
-              <rect x="290" y="142" width="56" height="7" rx="3.5" fill="#6F7873" />
-              <rect x="274" y="164" width="88" height="26" rx="13" fill="#DCE5D4" stroke="#B4C4A8" />
-              <rect x="293" y="175" width="50" height="4" rx="2" fill="#2B312A" />
+              <rect x="250" y="48" width="134" height="164" rx="15" fill="#E1E8EA" stroke="#C9D5D8" stroke-width="1.4" />
+              <rect x="293" y="67" width="48" height="46" rx="12" fill="#FFFDFB" stroke="#C7D4BD" stroke-width="1.5" />
+              <path d="M305 101V81L317 75V101" stroke="#8F4A32" stroke-width="2" stroke-linejoin="round" />
+              <path d="M317 101V85L329 90V101" stroke="#2B312A" stroke-width="2" stroke-linejoin="round" />
+              <line x1="301" y1="101" x2="333" y2="101" stroke="#2B312A" stroke-width="2" stroke-linecap="round" />
+              <rect x="279" y="126" width="76" height="9" rx="4.5" fill="#2B312A" />
+              <rect x="289" y="142" width="56" height="7" rx="3.5" fill="#666E63" />
+              <rect x="273" y="166" width="88" height="26" rx="13" fill="#DCE5D4" stroke="#C7D4BD" />
+              <rect x="292" y="177" width="50" height="4" rx="2" fill="#2B312A" />
             </svg>
+          </div>
+
+          <div class="showcase-highlights">
+            <span class="highlight-chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              Quick Setup
+            </span>
+            <span class="highlight-chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              Direct Job Matching
+            </span>
+            <span class="highlight-chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              Free to Join
+            </span>
           </div>
         </div>
 
         <div class="showcase-footer">
           <span>Fast onboarding for <strong>Seekers</strong> &amp; <strong>Companies</strong></span>
-          <span>&copy; 2026 UniGig</span>
+          <span>&copy; 2026 UNIGIG</span>
         </div>
       </aside>
 
-      <!-- Right White / Ivory Sign Up Form Panel -->
+      <!-- Right Warm White Sign Up Form Panel -->
       <section class="form-panel">
         <div class="mobile-hero-strip">
           <div>
-            <strong>Create Your UniGig Account</strong>
+            <strong>Create Your UNIGIG Account</strong>
             <span>Register as a Job Seeker or Hiring Company</span>
           </div>
-          <svg viewBox="0 0 24 24" fill="none" stroke="#9E4F34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
             <circle cx="8.5" cy="7" r="4"></circle>
             <line x1="20" y1="8" x2="20" y2="14"></line>
@@ -108,8 +159,8 @@
         </div>
 
         <div class="form-header">
-          <h2>Create an account</h2>
-          <p id="signupSubtitle">Create your Job Seeker account to apply for part-time opportunities.</p>
+          <h2>Join the UNIGIG Community</h2>
+          <p id="signupSubtitle">Choose your account type and create your account.</p>
         </div>
 
         <div id="statusBanner" class="status-banner" role="status" aria-live="polite" hidden></div>
@@ -153,7 +204,7 @@
           </div>
         </fieldset>
 
-        <!-- JOB SEEKER FORM -->
+        <!-- JOB SEEKER REGISTRATION FORM -->
         <form id="jobSeekerForm" class="auth-form" novalidate>
           <div class="form-field">
             <label for="jsFullName" class="field-label">Full Name</label>
@@ -171,7 +222,7 @@
 
           <div class="field-grid-2">
             <div class="form-field">
-              <label for="jsEmail" class="field-label">Email</label>
+              <label for="jsEmail" class="field-label">Email Address</label>
               <div class="input-wrapper">
                 <span class="input-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -253,12 +304,12 @@
           </div>
 
           <button type="submit" id="jsSubmitBtn" class="btn-primary">
-            <span class="btn-text">Create Job Seeker Account</span>
+            <span class="btn-text">Create Account</span>
             <span class="btn-spinner" aria-hidden="true" hidden></span>
           </button>
         </form>
 
-        <!-- COMPANY FORM -->
+        <!-- COMPANY REGISTRATION FORM -->
         <form id="companyForm" class="auth-form" novalidate hidden>
           <div class="form-field">
             <label for="coName" class="field-label">Company Name</label>
@@ -277,7 +328,7 @@
 
           <div class="field-grid-2">
             <div class="form-field">
-              <label for="coEmail" class="field-label">Email</label>
+              <label for="coEmail" class="field-label">Email Address</label>
               <div class="input-wrapper">
                 <span class="input-icon" aria-hidden="true">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -373,7 +424,7 @@
           </div>
 
           <button type="submit" id="coSubmitBtn" class="btn-primary">
-            <span class="btn-text">Create Company Account</span>
+            <span class="btn-text">Create Account</span>
             <span class="btn-spinner" aria-hidden="true" hidden></span>
           </button>
         </form>

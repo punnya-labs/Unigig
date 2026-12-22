@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Login | UniGig — Part-Time Job Finder</title>
+  <title>Login | UNIGIG — Part-Time Job Finder for Students</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -13,10 +13,12 @@
   <link rel="stylesheet" href="auth.css" />
 </head>
 <body>
-  <!-- Top Navigation -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Top Linen Navigation -->
   <header class="top-nav">
     <div class="top-nav-inner">
-      <a href="login.html" class="nav-brand" aria-label="UniGig Part-Time Job Finder">
+      <a href="index.html" class="nav-brand" aria-label="UNIGIG Home">
         <span class="nav-brand-badge" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
@@ -25,21 +27,49 @@
           </svg>
         </span>
         <span class="nav-brand-copy">
-          <strong>Uni<span>Gig</span></strong>
+          <strong>UNI<span>GIG</span></strong>
           <small>Part-Time Job Finder</small>
         </span>
       </a>
 
-      <nav class="nav-actions" aria-label="Authentication Navigation">
-        <a href="login.html" class="nav-pill is-active" aria-current="page">Login</a>
-        <a href="signup.html" class="nav-pill">Sign Up</a>
+      <button
+        type="button"
+        id="mobileMenuToggle"
+        class="mobile-menu-toggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="primaryNav"
+      >
+        <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="17" x2="20" y2="17"></line>
+        </svg>
+        <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" hidden>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+        </svg>
+      </button>
+
+      <nav id="primaryNav" class="navbar-nav" aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li><a href="index.html" class="nav-link">Home</a></li>
+          <li><a href="index.html#jobs" class="nav-link">Find Jobs</a></li>
+          <li><a href="index.html#emergency-gigs" class="nav-link">Emergency Gigs</a></li>
+          <li><a href="index.html#about" class="nav-link">About Us</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <a href="login.html" class="nav-pill is-active" aria-current="page">Login</a>
+          <a href="signup.html" class="nav-pill">Sign Up</a>
+        </div>
       </nav>
     </div>
   </header>
 
-  <main class="auth-main">
+  <main id="main-content" class="auth-main">
     <section class="auth-card" aria-label="Login Form Section">
-      <!-- Left Artisanal Pastel Showcase with Job Illustration -->
+      <!-- Left Pastel Pistachio Showcase Panel with Job-Related Illustration -->
       <aside class="showcase-panel">
         <div class="showcase-glow showcase-glow--top" aria-hidden="true"></div>
         <div class="showcase-glow showcase-glow--bottom" aria-hidden="true"></div>
@@ -48,79 +78,102 @@
           <span class="showcase-tag">Part-Time Opportunities &bull; Flexible Shifts</span>
           <h1>Step back into <span>flexible work</span> built for you.</h1>
           <p>
-            Discover curated hourly, campus, weekend, and remote part-time roles from trusted employers.
+            Discover curated hourly, campus, weekend, and remote part-time roles from trusted local employers.
           </p>
 
-          <!-- Job-Related Vector Illustration (Pastel Pistachio, Apricot-Clay & Buttercream) -->
+          <!-- Job-Related Vector Illustration (Pistachio, Apricot-Clay, Buttercup & Mineral Mist) -->
           <div class="illustration-box" aria-hidden="true">
             <svg viewBox="0 0 420 260" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <!-- Background Card -->
-              <rect x="18" y="18" width="384" height="224" rx="18" fill="#FFFDFB" stroke="#D5D0C3" stroke-width="1.5" />
-              <!-- Top Browser/App Dots -->
-              <circle cx="42" cy="40" r="4.5" fill="#EEB9A0" />
-              <circle cx="57" cy="40" r="4.5" fill="#F3E3B8" />
-              <circle cx="72" cy="40" r="4.5" fill="#C7D4BD" />
-              <rect x="278" y="34" width="102" height="12" rx="6" fill="#EBE6DA" />
+              <rect x="18" y="18" width="384" height="224" rx="18" fill="#FFFDFB" stroke="#DFD9CC" stroke-width="1.5" />
+              <rect x="18" y="18" width="384" height="34" rx="18" fill="#EBE6DA" />
+              <rect x="18" y="38" width="384" height="14" fill="#EBE6DA" />
+              <circle cx="40" cy="35" r="4.5" fill="#EEB9A0" />
+              <circle cx="55" cy="35" r="4.5" fill="#F3E3B8" />
+              <circle cx="70" cy="35" r="4.5" fill="#C7D4BD" />
+              <rect x="278" y="29" width="104" height="12" rx="6" fill="#F6F3EC" stroke="#DFD9CC" />
 
               <!-- Featured Job Card 1 -->
-              <rect x="36" y="62" width="222" height="74" rx="12" fill="#F6F3EC" stroke="#E2A082" stroke-opacity="0.7" />
-              <rect x="50" y="76" width="38" height="38" rx="10" fill="#EEB9A0" />
-              <!-- Briefcase Icon inside Badge -->
-              <rect x="60" y="88" width="18" height="13" rx="2.5" stroke="#2B312A" stroke-width="2" />
-              <path d="M65 88V85.5C65 84.67 65.67 84 66.5 84H71.5C72.33 84 73 84.67 73 85.5V88" stroke="#2B312A" stroke-width="2" />
-              <rect x="100" y="78" width="112" height="10" rx="5" fill="#2B312A" />
-              <rect x="100" y="96" width="76" height="8" rx="4" fill="#9AA096" />
-              <rect x="100" y="112" width="54" height="12" rx="6" fill="#F3E3B8" />
-              <rect x="108" y="116" width="38" height="4" rx="2" fill="#2B312A" />
+              <rect x="36" y="68" width="222" height="72" rx="13" fill="#F6F3EC" stroke="#E2A082" stroke-opacity="0.7" stroke-width="1.3" />
+              <rect x="50" y="84" width="40" height="40" rx="11" fill="#EEB9A0" />
+              <rect x="61" y="97" width="18" height="13" rx="2.5" stroke="#2B312A" stroke-width="1.9" />
+              <path d="M66 97V94.5C66 93.67 66.67 93 67.5 93H72.5C73.33 93 74 93.67 74 94.5V97" stroke="#2B312A" stroke-width="1.9" />
+              <rect x="102" y="85" width="118" height="10" rx="5" fill="#2B312A" />
+              <rect x="102" y="102" width="80" height="7.5" rx="3.75" fill="#8E968A" />
+              <rect x="102" y="117" width="58" height="12" rx="6" fill="#F3E3B8" />
+              <rect x="111" y="121" width="40" height="4" rx="2" fill="#2B312A" />
 
               <!-- Featured Job Card 2 -->
-              <rect x="36" y="150" width="222" height="72" rx="12" fill="#F6F3EC" stroke="#DFD9CC" />
-              <rect x="50" y="164" width="38" height="38" rx="10" fill="#DCE5D4" />
-              <circle cx="69" cy="183" r="9" stroke="#2B312A" stroke-width="2" />
-              <path d="M69 178.5V183L72 185" stroke="#2B312A" stroke-width="2" stroke-linecap="round" />
-              <rect x="100" y="166" width="124" height="10" rx="5" fill="#2B312A" />
-              <rect x="100" y="184" width="84" height="8" rx="4" fill="#9AA096" />
-              <rect x="162" y="198" width="80" height="14" rx="7" fill="#EEB9A0" />
-              <rect x="178" y="203" width="48" height="4" rx="2" fill="#2B312A" />
+              <rect x="36" y="152" width="222" height="72" rx="13" fill="#EBF1E5" stroke="#C7D4BD" stroke-width="1.3" />
+              <rect x="50" y="168" width="40" height="40" rx="11" fill="#DCE5D4" />
+              <circle cx="70" cy="188" r="9.5" stroke="#2B312A" stroke-width="2" />
+              <path d="M70 183V188L73.5 190.5" stroke="#2B312A" stroke-width="2" stroke-linecap="round" />
+              <rect x="102" y="169" width="128" height="10" rx="5" fill="#2B312A" />
+              <rect x="102" y="186" width="86" height="7.5" rx="3.75" fill="#8E968A" />
+              <rect x="166" y="200" width="76" height="14" rx="7" fill="#EEB9A0" />
+              <rect x="181" y="205" width="46" height="4" rx="2" fill="#2B312A" />
 
-              <!-- Right Stats / Candidate Card -->
-              <rect x="272" y="62" width="112" height="160" rx="14" fill="#E1E8EA" stroke="#CBD6D9" />
-              <circle cx="328" cy="96" r="18" fill="#FFFDFB" stroke="#E2A082" stroke-width="1.5" />
-              <circle cx="328" cy="92" r="6" fill="#2B312A" />
-              <path d="M316 107C318.5 101.5 322.8 99.5 328 99.5C333.2 99.5 337.5 101.5 340 107" stroke="#2B312A" stroke-width="2" stroke-linecap="round" />
-              <rect x="292" y="126" width="72" height="8" rx="4" fill="#2B312A" />
-              <rect x="302" y="140" width="52" height="6" rx="3" fill="#7D847B" />
-              <!-- Activity Bars -->
-              <rect x="292" y="184" width="12" height="22" rx="4" fill="#C7D4BD" />
-              <rect x="311" y="172" width="12" height="34" rx="4" fill="#F3E3B8" />
-              <rect x="330" y="164" width="12" height="42" rx="4" fill="#EEB9A0" />
-              <rect x="349" y="156" width="12" height="50" rx="4" fill="#2B312A" />
+              <!-- Right Candidate Panel -->
+              <rect x="272" y="68" width="112" height="156" rx="14" fill="#E1E8EA" stroke="#C9D5D8" stroke-width="1.3" />
+              <circle cx="328" cy="101" r="19" fill="#FFFDFB" stroke="#E2A082" stroke-width="1.8" />
+              <circle cx="328" cy="96" r="6" fill="#2B312A" />
+              <path d="M316 112C318.6 106.4 322.8 104 328 104C333.2 104 337.4 106.4 340 112" stroke="#2B312A" stroke-width="2.1" stroke-linecap="round" />
+              <rect x="292" y="131" width="72" height="8" rx="4" fill="#2B312A" />
+              <rect x="302" y="145" width="52" height="5.5" rx="2.75" fill="#666E63" />
+              <rect x="292" y="186" width="12" height="22" rx="4" fill="#C7D4BD" />
+              <rect x="311" y="174" width="12" height="34" rx="4" fill="#F3E3B8" />
+              <rect x="330" y="166" width="12" height="42" rx="4" fill="#EEB9A0" />
+              <rect x="349" y="158" width="12" height="50" rx="4" fill="#2B312A" />
+
+              <!-- Verified Check Badge -->
+              <circle cx="256" cy="70" r="12" fill="#FFFDFB" stroke="#E2A082" stroke-width="1.8" />
+              <path d="M251 70L254.5 73.5L261.5 66.5" stroke="#2B312A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
+          </div>
+
+          <div class="showcase-highlights">
+            <span class="highlight-chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              Flexible Shifts
+            </span>
+            <span class="highlight-chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              Emergency Gigs
+            </span>
+            <span class="highlight-chip">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              Student Friendly
+            </span>
           </div>
         </div>
 
         <div class="showcase-footer">
-          <span>Trusted by <strong>Job Seekers</strong> &amp; <strong>Companies</strong></span>
-          <span>&copy; 2026 UniGig</span>
+          <span>For <strong>Job Seekers</strong> &amp; <strong>Companies</strong></span>
+          <span>&copy; 2026 UNIGIG</span>
         </div>
       </aside>
 
-      <!-- Right White / Ivory Login Form Panel -->
+      <!-- Right Warm White Login Form Panel -->
       <section class="form-panel">
         <div class="mobile-hero-strip">
           <div>
-            <strong>UniGig Part-Time Jobs</strong>
-            <span>Sign in to access opportunities &amp; schedules</span>
+            <strong>UNIGIG Part-Time Jobs</strong>
+            <span>Log in to access opportunities &amp; schedules</span>
           </div>
-          <svg viewBox="0 0 24 24" fill="none" stroke="#9E4F34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
             <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path>
           </svg>
         </div>
 
         <div class="form-header">
-          <h2>Welcome back</h2>
-          <p>Sign in to continue to your UniGig account.</p>
+          <h2>Welcome Back!</h2>
+          <p>Log in to continue your journey with UNIGIG.</p>
         </div>
 
         <div id="statusBanner" class="status-banner" role="status" aria-live="polite" hidden></div>
@@ -131,7 +184,7 @@
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z" />
             </svg>
-            <span>Continue with iOS (Apple)</span>
+            <span>Continue with Apple (iOS)</span>
           </button>
 
           <button type="button" id="continueEmailBtn" class="btn-social btn-social--email">
@@ -143,7 +196,7 @@
           </button>
         </div>
 
-        <div class="divider" aria-hidden="true"><span>or sign in with credentials</span></div>
+        <div class="divider" aria-hidden="true"><span>or log in with credentials</span></div>
 
         <form id="loginForm" class="auth-form" novalidate>
           <!-- Email Address -->
@@ -240,7 +293,7 @@
         </button>
       </div>
       <p class="modal-description">
-        Enter the email address associated with your UniGig account to prepare a password reset link.
+        Enter the email address associated with your UNIGIG account. Password reset delivery requires backend integration.
       </p>
       <form id="forgotForm" novalidate>
         <div class="form-field">

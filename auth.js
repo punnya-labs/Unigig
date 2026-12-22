@@ -1,5 +1,34 @@
 document.addEventListener("DOMContentLoaded", () => {
   const statusBanner = document.getElementById("statusBanner");
+  const mobileMenuToggle = document.getElementById("mobileMenuToggle");
+  const primaryNav = document.getElementById("primaryNav");
+
+  // Responsive Mobile Navigation Toggle
+  if (mobileMenuToggle && primaryNav) {
+    const iconMenu = mobileMenuToggle.querySelector(".icon-menu");
+    const iconClose = mobileMenuToggle.querySelector(".icon-close");
+
+    function setMenuOpen(isOpen) {
+      primaryNav.classList.toggle("is-open", isOpen);
+      mobileMenuToggle.setAttribute("aria-expanded", String(isOpen));
+      if (iconMenu) iconMenu.hidden = isOpen;
+      if (iconClose) iconClose.hidden = !isOpen;
+    }
+
+    mobileMenuToggle.addEventListener("click", () => {
+      setMenuOpen(!primaryNav.classList.contains("is-open"));
+    });
+
+    primaryNav.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => setMenuOpen(false));
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && primaryNav.classList.contains("is-open")) {
+        setMenuOpen(false);
+      }
+    });
+  }
 
   function showStatus(message, variant = "info") {
     if (!statusBanner) return;
@@ -131,7 +160,7 @@ document.addEventListener("DOMContentLoaded", () => {
       continueAppleBtn.addEventListener("click", () => {
         clearStatus();
         showStatus(
-          "Continue with iOS (Apple) selected. Connect Sign in with Apple OAuth on the backend next.",
+          "Continue with Apple (iOS) requires Sign in with Apple OAuth configured on the backend.",
           "info"
         );
       });
@@ -170,11 +199,10 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      setButtonLoading(loginSubmitBtn, true, "Login", "Signing in...");
-      window.setTimeout(() => {
-        setButtonLoading(loginSubmitBtn, false, "Login", "Signing in...");
-        showStatus(`Welcome back! Login validated for ${email}.`, "success");
-      }, 600);
+      showStatus(
+        `Form validated for ${email}. Connect your backend authentication API to complete login (no demo session created).`,
+        "info"
+      );
     });
 
     // Forgot Password Modal
@@ -226,7 +254,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         setFieldError(resetEmail, "resetEmailError", "");
         closeModal();
-        showStatus(`Password reset link preview prepared for ${email}.`, "info");
+        showStatus(
+          `Input validated for ${email}. Backend email delivery is required to send a password reset link.`,
+          "info"
+        );
       });
     }
   }
@@ -262,8 +293,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (signupSubtitle) {
         signupSubtitle.textContent = isJobSeeker
-          ? "Create your Job Seeker account to apply for part-time opportunities."
-          : "Create a Company account to post verified part-time roles.";
+          ? "Choose your account type and create your account as a Job Seeker."
+          : "Choose your account type and create your account as a Company.";
       }
       clearStatus();
     }
@@ -350,11 +381,10 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      setButtonLoading(jsSubmitBtn, true, "Create Job Seeker Account", "Creating account...");
-      window.setTimeout(() => {
-        setButtonLoading(jsSubmitBtn, false, "Create Job Seeker Account", "Creating account...");
-        showStatus(`Job Seeker account ready for ${fullName} (${email}).`, "success");
-      }, 600);
+      showStatus(
+        `Job Seeker details validated for ${fullName} (${email}). Connect your backend registration API to create the account.`,
+        "info"
+      );
     });
 
     companyForm.addEventListener("submit", (event) => {
@@ -428,11 +458,10 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      setButtonLoading(coSubmitBtn, true, "Create Company Account", "Creating account...");
-      window.setTimeout(() => {
-        setButtonLoading(coSubmitBtn, false, "Create Company Account", "Creating account...");
-        showStatus(`Company account ready for ${companyName} (${email}).`, "success");
-      }, 600);
+      showStatus(
+        `Company details validated for ${companyName} (${email}). Connect your backend registration API to create the account.`,
+        "info"
+      );
     });
 
     updateSignupType();

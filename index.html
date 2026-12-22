@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UniGig — Part-Time Job Recruitment | Login &amp; Sign Up</title>
+  <title>UNIGIG — Part-Time Job Finder for Students</title>
+  <meta
+    name="description"
+    content="UNIGIG connects students and job seekers with flexible part-time opportunities, urgent emergency gigs, and trusted local companies."
+  />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -13,10 +17,13 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <!-- Corporate Red & Black Navbar -->
-  <header class="site-navbar">
+  <!-- Skip Link for Keyboard Accessibility -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- ==================== NAVIGATION BAR ==================== -->
+  <header class="site-navbar" id="siteHeader">
     <div class="navbar-inner">
-      <a href="#top" id="navBrandLink" class="navbar-brand" aria-label="UniGig Home">
+      <a href="index.html" class="navbar-brand" aria-label="UNIGIG Home">
         <span class="navbar-logo-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
@@ -25,661 +32,570 @@
           </svg>
         </span>
         <span class="navbar-brand-text">
-          <strong>Uni<span>Gig</span></strong>
-          <small>Part-Time Recruitment</small>
+          <strong>UNI<span>GIG</span></strong>
+          <small>Part-Time Job Finder</small>
         </span>
       </a>
 
-      <nav class="navbar-links" aria-label="Primary Navigation">
-        <a href="#top" id="navHomeLink" class="nav-link">Home</a>
-        <button type="button" id="navLoginBtn" class="nav-link is-active" data-nav-view="login">Login</button>
-        <button type="button" id="navSignupBtn" class="nav-link nav-link--cta" data-nav-view="signup">Sign Up</button>
+      <button
+        type="button"
+        id="mobileMenuToggle"
+        class="mobile-menu-toggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="primaryNav"
+      >
+        <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="17" x2="20" y2="17"></line>
+        </svg>
+        <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" hidden>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+        </svg>
+      </button>
+
+      <nav id="primaryNav" class="navbar-nav" aria-label="Primary Navigation">
+        <ul class="navbar-links">
+          <li><a href="index.html" class="nav-link is-active" aria-current="page">Home</a></li>
+          <li><a href="#jobs" class="nav-link">Find Jobs</a></li>
+          <li><a href="#emergency-gigs" class="nav-link">Emergency Gigs</a></li>
+          <li><a href="#about" class="nav-link">About Us</a></li>
+        </ul>
+
+        <div class="navbar-actions">
+          <a href="login.html" class="btn-nav-secondary">Login</a>
+          <a href="signup.html" class="btn-nav-primary">Sign Up</a>
+        </div>
       </nav>
     </div>
   </header>
 
-  <main id="top" class="auth-page">
-    <section class="auth-shell" aria-label="Authentication Portal">
-      <!-- Left Deep Black & Charcoal Sidebar / Brand Panel -->
-      <aside class="brand-panel">
-        <div class="brand-accent-line" aria-hidden="true"></div>
-        <div class="brand-glow brand-glow--top" aria-hidden="true"></div>
-        <div class="brand-glow brand-glow--bottom" aria-hidden="true"></div>
+  <main id="main-content">
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="hero-section" id="home">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow-badge">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            Built for Students &amp; Local Hiring
+          </span>
+          <h1>Find the Right Part-Time Job. Build Your Future.</h1>
+          <p class="hero-subheading">
+            UNIGIG connects students with flexible part-time opportunities and companies looking for talented job seekers.
+          </p>
 
-        <div class="brand-content">
-          <div class="brand-logo">
-            <span class="brand-mark" aria-hidden="true">
+          <!-- Search Bar -->
+          <form id="heroSearchForm" class="search-bar" role="search" aria-label="Search part-time jobs">
+            <div class="search-field">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <label for="searchKeyword" class="sr-only">Job title or keyword</label>
+              <input
+                type="text"
+                id="searchKeyword"
+                name="keyword"
+                placeholder="Search job title or keyword..."
+                autocomplete="off"
+              />
+            </div>
+
+            <span class="search-divider" aria-hidden="true"></span>
+
+            <div class="search-field">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <label for="searchLocation" class="sr-only">Location</label>
+              <input
+                type="text"
+                id="searchLocation"
+                name="location"
+                placeholder="Location (e.g., Kochi, Remote)"
+                autocomplete="off"
+              />
+            </div>
+
+            <button type="submit" class="btn-primary search-submit">Find Jobs</button>
+          </form>
+
+          <div class="hero-quick-tags" aria-label="Popular searches">
+            <span class="quick-tags-label">Try:</span>
+            <button type="button" class="quick-tag" data-search-term="Data Entry">Data Entry</button>
+            <button type="button" class="quick-tag" data-search-term="Teaching">Teaching</button>
+            <button type="button" class="quick-tag" data-search-term="Event Staff">Event Staff</button>
+            <button type="button" class="quick-tag" data-search-term="Remote">Remote</button>
+          </div>
+        </div>
+
+        <!-- Custom Pastel Botanical Job Illustration -->
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-illustration-card">
+            <svg viewBox="0 0 480 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Soft Decorative Shapes -->
+              <circle cx="96" cy="86" r="56" fill="#DCE5D4" />
+              <circle cx="394" cy="296" r="62" fill="#FAE9DF" />
+              <rect x="336" y="42" width="106" height="44" rx="22" fill="#F3E3B8" stroke="#E3D09E" stroke-width="1.5" />
+              <circle cx="360" cy="64" r="9" fill="#EEB9A0" />
+              <rect x="378" y="59" width="46" height="10" rx="5" fill="#2B312A" />
+
+              <!-- Main Workspace Board -->
+              <rect x="44" y="64" width="356" height="252" rx="22" fill="#FFFDFB" stroke="#DFD9CC" stroke-width="1.8" />
+              <rect x="44" y="64" width="356" height="42" rx="22" fill="#EBE6DA" />
+              <rect x="44" y="88" width="356" height="18" fill="#EBE6DA" />
+              <circle cx="72" cy="85" r="5" fill="#EEB9A0" />
+              <circle cx="89" cy="85" r="5" fill="#F3E3B8" />
+              <circle cx="106" cy="85" r="5" fill="#C7D4BD" />
+              <rect x="278" y="79" width="98" height="12" rx="6" fill="#F6F3EC" stroke="#DFD9CC" />
+
+              <!-- Job Card Preview 1 -->
+              <rect x="66" y="122" width="206" height="80" rx="14" fill="#EBF1E5" stroke="#C7D4BD" stroke-width="1.4" />
+              <rect x="82" y="138" width="44" height="44" rx="12" fill="#EEB9A0" />
+              <rect x="95" y="153" width="18" height="13" rx="2.5" stroke="#2B312A" stroke-width="2" />
+              <path d="M100 153V150.5C100 149.7 100.7 149 101.5 149H106.5C107.3 149 108 149.7 108 150.5V153" stroke="#2B312A" stroke-width="2" />
+              <rect x="138" y="140" width="112" height="10" rx="5" fill="#2B312A" />
+              <rect x="138" y="158" width="76" height="8" rx="4" fill="#666E63" fill-opacity="0.55" />
+              <rect x="138" y="174" width="60" height="14" rx="7" fill="#F3E3B8" />
+              <rect x="148" y="179" width="40" height="4" rx="2" fill="#2B312A" />
+
+              <!-- Job Card Preview 2 -->
+              <rect x="66" y="216" width="206" height="80" rx="14" fill="#F6F3EC" stroke="#DFD9CC" stroke-width="1.4" />
+              <rect x="82" y="232" width="44" height="44" rx="12" fill="#E1E8EA" />
+              <circle cx="104" cy="254" r="10" stroke="#2B312A" stroke-width="2" />
+              <path d="M104 249V254L108 256.5" stroke="#2B312A" stroke-width="2" stroke-linecap="round" />
+              <rect x="138" y="234" width="116" height="10" rx="5" fill="#2B312A" />
+              <rect x="138" y="252" width="84" height="8" rx="4" fill="#666E63" fill-opacity="0.55" />
+              <rect x="190" y="268" width="66" height="16" rx="8" fill="#EEB9A0" />
+              <rect x="204" y="274" width="38" height="4" rx="2" fill="#2B312A" />
+
+              <!-- Right Student Candidate Card -->
+              <rect x="286" y="122" width="96" height="174" rx="16" fill="#E1E8EA" stroke="#C9D5D8" stroke-width="1.4" />
+              <circle cx="334" cy="160" r="22" fill="#FFFDFB" stroke="#E2A082" stroke-width="2" />
+              <circle cx="334" cy="154" r="7" fill="#2B312A" />
+              <path d="M320 172C323.5 166 328.2 163.5 334 163.5C339.8 163.5 344.5 166 348 172" stroke="#2B312A" stroke-width="2.1" stroke-linecap="round" />
+              <rect x="303" y="194" width="62" height="8" rx="4" fill="#2B312A" />
+              <rect x="311" y="209" width="46" height="6" rx="3" fill="#666E63" fill-opacity="0.6" />
+              <rect x="302" y="254" width="12" height="24" rx="4" fill="#C7D4BD" />
+              <rect x="320" y="242" width="12" height="36" rx="4" fill="#F3E3B8" />
+              <rect x="338" y="232" width="12" height="46" rx="4" fill="#EEB9A0" />
+              <rect x="356" y="224" width="12" height="54" rx="4" fill="#2B312A" />
+
+              <!-- Floating Emergency Gig Pill -->
+              <rect x="24" y="294" width="174" height="52" rx="16" fill="#FAE9DF" stroke="#E2A082" stroke-width="1.5" />
+              <circle cx="52" cy="320" r="14" fill="#EEB9A0" />
+              <path d="M53 312L46 321H52L51 328L58 319H52L53 312Z" fill="#2B312A" />
+              <rect x="75" y="310" width="102" height="8" rx="4" fill="#2B312A" />
+              <rect x="75" y="324" width="68" height="6" rx="3" fill="#666E63" />
+
+              <!-- Floating Verified Match Badge -->
+              <circle cx="404" cy="186" r="24" fill="#FFFDFB" stroke="#C7D4BD" stroke-width="2" />
+              <circle cx="404" cy="186" r="17" fill="#DCE5D4" />
+              <path d="M396 186L401.5 191.5L412.5 180.5" stroke="#2B312A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== POPULAR JOB CATEGORIES ==================== -->
+    <section class="section section--linen" id="categories">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag section-tag--buttercup">Explore Roles</span>
+          <h2>Popular Job Categories</h2>
+          <p>Select a category to quickly filter flexible part-time opportunities.</p>
+        </div>
+
+        <div class="categories-grid">
+          <button type="button" class="category-card" data-category="Data Entry">
+            <span class="category-icon category-icon--pistachio" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                <line x1="7" y1="9" x2="17" y2="9"></line>
+                <line x1="7" y1="13" x2="13" y2="13"></line>
+                <line x1="7" y1="17" x2="11" y2="17"></line>
+              </svg>
+            </span>
+            <strong>Data Entry</strong>
+            <span>Spreadsheets &amp; records</span>
+          </button>
+
+          <button type="button" class="category-card" data-category="Part-Time Teaching">
+            <span class="category-icon category-icon--buttercup" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+              </svg>
+            </span>
+            <strong>Part-Time Teaching</strong>
+            <span>Tutoring &amp; workshops</span>
+          </button>
+
+          <button type="button" class="category-card" data-category="Customer Support">
+            <span class="category-icon category-icon--mineral" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+                <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+              </svg>
+            </span>
+            <strong>Customer Support</strong>
+            <span>Chat, desk &amp; help calls</span>
+          </button>
+
+          <button type="button" class="category-card" data-category="Delivery Jobs">
+            <span class="category-icon category-icon--apricot" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="1" y="3" width="15" height="13" rx="2"></rect>
+                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                <circle cx="18.5" cy="18.5" r="2.5"></circle>
+              </svg>
+            </span>
+            <strong>Delivery Jobs</strong>
+            <span>Local errands &amp; logistics</span>
+          </button>
+
+          <button type="button" class="category-card" data-category="Office Assistant">
+            <span class="category-icon category-icon--pistachio" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path>
+                <line x1="2" y1="13" x2="22" y2="13"></line>
+              </svg>
+            </span>
+            <strong>Office Assistant</strong>
+            <span>Admin &amp; coordination</span>
+          </button>
+
+          <button type="button" class="category-card" data-category="Event Staff">
+            <span class="category-icon category-icon--buttercup" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+                <path d="m9 16 2 2 4-4"></path>
+              </svg>
+            </span>
+            <strong>Event Staff</strong>
+            <span>Fests, expos &amp; check-ins</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LATEST JOB OPPORTUNITIES ==================== -->
+    <section class="section" id="jobs">
+      <div class="container">
+        <div class="section-header section-header--split">
+          <div>
+            <span class="section-tag section-tag--mineral">Sample Frontend Listings &bull; Demo Data</span>
+            <h2>Latest Job Opportunities</h2>
+            <p>Browse flexible part-time roles tailored for students and local job seekers.</p>
+          </div>
+          <p id="jobsCountLabel" class="jobs-count" aria-live="polite">Showing 6 opportunities</p>
+        </div>
+
+        <div class="filter-bar" role="group" aria-label="Filter jobs by category">
+          <button type="button" class="filter-chip is-active" data-filter-category="All">All Roles</button>
+          <button type="button" class="filter-chip" data-filter-category="Data Entry">Data Entry</button>
+          <button type="button" class="filter-chip" data-filter-category="Part-Time Teaching">Part-Time Teaching</button>
+          <button type="button" class="filter-chip" data-filter-category="Customer Support">Customer Support</button>
+          <button type="button" class="filter-chip" data-filter-category="Delivery Jobs">Delivery Jobs</button>
+          <button type="button" class="filter-chip" data-filter-category="Office Assistant">Office Assistant</button>
+          <button type="button" class="filter-chip" data-filter-category="Event Staff">Event Staff</button>
+        </div>
+
+        <div id="jobsGrid" class="jobs-grid"></div>
+
+        <div id="jobsEmptyState" class="empty-state" hidden>
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
+          <h3>No matching jobs found</h3>
+          <p>Try a different job keyword, location, or clear your current filters.</p>
+          <button type="button" id="clearFiltersBtn" class="btn-secondary">Clear Filters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== EMERGENCY GIGS SECTION ==================== -->
+    <section class="section emergency-section" id="emergency-gigs">
+      <div class="container">
+        <div class="emergency-shell">
+          <div class="emergency-header">
+            <div>
+              <span class="emergency-badge-pill">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"></path>
+                </svg>
+                Emergency Gigs &bull; Demo Data
+              </span>
+              <h2>Need a Job Immediately?</h2>
+              <p>
+                Find urgent part-time opportunities posted by companies that need workers quickly.
+              </p>
+            </div>
+            <a href="signup.html" class="btn-secondary emergency-cta-link">Join for Alerts</a>
+          </div>
+
+          <div id="emergencyGrid" class="emergency-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== WHY CHOOSE UNIGIG? ==================== -->
+    <section class="section section--pistachio" id="about">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag section-tag--white">Why UNIGIG</span>
+          <h2>Why Choose UNIGIG?</h2>
+          <p>Designed around trust, clear details, and schedules that respect your studies.</p>
+        </div>
+
+        <div class="benefits-grid">
+          <article class="benefit-card">
+            <span class="benefit-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </span>
+            <h3>Easy Job Search</h3>
+            <p>Filter opportunities by role, location, and schedule in seconds without clutter.</p>
+          </article>
+
+          <article class="benefit-card">
+            <span class="benefit-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </span>
+            <h3>Flexible Working Hours</h3>
+            <p>Pick evening, weekend, shift-based, or remote gigs that fit around class timings.</p>
+          </article>
+
+          <article class="benefit-card">
+            <span class="benefit-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+              </svg>
+            </span>
+            <h3>Student-Friendly Opportunities</h3>
+            <p>Clear pay terms, approachable entry roles, and open access for freshers and job seekers.</p>
+          </article>
+
+          <article class="benefit-card">
+            <span class="benefit-icon benefit-icon--apricot" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
+            </span>
+            <h3>Quick Emergency Job Access</h3>
+            <p>Spot short-notice openings quickly when local businesses need extra hands the same day.</p>
+          </article>
+
+          <article class="benefit-card">
+            <span class="benefit-icon benefit-icon--mineral" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <path d="m9 12 2 2 4-4"></path>
+              </svg>
+            </span>
+            <h3>Trusted Company Connections</h3>
+            <p>Connect directly with employers who publish transparent work instructions and pay details.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HOW IT WORKS ==================== -->
+    <section class="section" id="how-it-works">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag section-tag--buttercup">Simple Workflow</span>
+          <h2>How It Works</h2>
+          <p>Start finding flexible work in three clear steps.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-number">01</span>
+            <h3>Create Your Account</h3>
+            <p>Register as a Job Seeker or Company in under a minute using our streamlined sign-up form.</p>
+          </article>
+
+          <article class="step-card">
+            <span class="step-number">02</span>
+            <h3>Find Suitable Jobs</h3>
+            <p>Search regular part-time listings or urgent emergency gigs by category, pay, and location.</p>
+          </article>
+
+          <article class="step-card">
+            <span class="step-number">03</span>
+            <h3>Apply and Start Working</h3>
+            <p>Review clear job expectations and timings, apply directly, and begin earning with confidence.</p>
+          </article>
+        </div>
+
+        <div class="cta-banner">
+          <div>
+            <h2>Ready to explore flexible work?</h2>
+            <p>Create your account to connect with part-time opportunities or post openings for your business.</p>
+          </div>
+          <div class="cta-banner-actions">
+            <a href="signup.html" class="btn-primary">Create Account</a>
+            <a href="login.html" class="btn-secondary">Login</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-about">
+          <a href="index.html" class="navbar-brand footer-brand">
+            <span class="navbar-logo-mark" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
                 <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path>
                 <path d="M12 12v.01"></path>
               </svg>
             </span>
-            <div>
-              <span class="brand-name">Uni<span>Gig</span></span>
-              <span class="brand-tagline">Part-Time Job Finder</span>
-            </div>
+            <span class="navbar-brand-text">
+              <strong>UNI<span>GIG</span></strong>
+              <small>Part-Time Job Finder</small>
+            </span>
+          </a>
+          <p>
+            A student-focused part-time job and urgent gig marketplace built for clarity, flexible schedules, and trustworthy local connections.
+          </p>
+          <div class="social-links" aria-label="Social media links">
+            <a href="#footer" class="social-icon" aria-label="UNIGIG on Instagram">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+            </a>
+            <a href="#footer" class="social-icon" aria-label="UNIGIG on LinkedIn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+                <rect x="2" y="9" width="4" height="12"></rect>
+                <circle cx="4" cy="4" r="2"></circle>
+              </svg>
+            </a>
+            <a href="#footer" class="social-icon" aria-label="UNIGIG on X">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 4l16 16"></path>
+                <path d="M20 4L4 20"></path>
+              </svg>
+            </a>
           </div>
+        </div>
 
-          <div class="brand-hero">
-            <span class="hero-badge">Verified Part-Time Roles &bull; Fast Hiring</span>
-            <h1 id="brandHeadline">Find flexible part-time work around your schedule.</h1>
-            <p id="brandDescription">
-              A trusted recruitment platform connecting students and part-time professionals with verified local and remote companies.
-            </p>
-          </div>
-
-          <ul class="brand-features">
-            <li>
-              <span class="feature-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-              </span>
-              <span>Hourly, weekend, campus &amp; remote shifts</span>
-            </li>
-            <li>
-              <span class="feature-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-              </span>
-              <span>Verified company onboarding &amp; document review</span>
-            </li>
-            <li>
-              <span class="feature-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="20 6 9 17 4 12"></polyline>
-                </svg>
-              </span>
-              <span>Dedicated portals for seekers, companies &amp; admins</span>
-            </li>
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="#jobs">Find Jobs</a></li>
+            <li><a href="#emergency-gigs">Emergency Gigs</a></li>
+            <li><a href="#about">About Us</a></li>
+            <li><a href="login.html">Login</a></li>
+            <li><a href="signup.html">Sign Up</a></li>
           </ul>
         </div>
 
-        <div class="brand-footer">
-          <div class="trust-stats">
-            <div class="trust-stat">
-              <strong>100%</strong>
-              <span>Verified Listings</span>
-            </div>
-            <div class="trust-divider" aria-hidden="true"></div>
-            <div class="trust-stat">
-              <strong>24/7</strong>
-              <span>Flexible Access</span>
-            </div>
-          </div>
-          <p class="copyright">&copy; 2026 UniGig. Part-Time Job Recruitment Platform.</p>
-        </div>
-      </aside>
-
-      <!-- Right White Interactive Auth Panel -->
-      <section class="auth-panel">
-        <!-- Mobile Compact Header -->
-        <div class="mobile-brand">
-          <span class="mobile-brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-              <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"></path>
-            </svg>
-          </span>
-          <div>
-            <strong>UniGig</strong>
-            <span>Part-Time Job Finder</span>
-          </div>
-        </div>
-
-        <!-- Top Easy Navigation Tabs (Login <-> Sign Up) -->
-        <nav class="auth-tabs" role="tablist" aria-label="Authentication Mode">
-          <button
-            type="button"
-            id="tabLogin"
-            class="auth-tab is-active"
-            role="tab"
-            aria-selected="true"
-            aria-controls="loginView"
-            data-view="login"
-          >
-            Login
-          </button>
-          <button
-            type="button"
-            id="tabSignup"
-            class="auth-tab"
-            role="tab"
-            aria-selected="false"
-            aria-controls="signupView"
-            data-view="signup"
-          >
-            Sign Up
-          </button>
-        </nav>
-
-        <!-- Shared Status Banner -->
-        <div id="statusBanner" class="status-banner" role="status" aria-live="polite" hidden></div>
-
-        <!-- ==================== LOGIN VIEW ==================== -->
-        <div id="loginView" class="auth-view" role="tabpanel" aria-labelledby="tabLogin">
-          <div class="view-header">
-            <h2>Welcome back</h2>
-            <p id="loginSubtitle">Sign in as a Job Seeker to explore part-time roles.</p>
-          </div>
-
-          <form id="loginForm" class="auth-form" novalidate>
-            <!-- User Type Selection: Job Seeker & Company + Separated Admin Login -->
-            <fieldset class="role-fieldset">
-              <div class="label-row">
-                <legend class="field-label">Select User Type</legend>
-                <span class="role-hint">Admin login is separated</span>
-              </div>
-
-              <div class="login-role-grid" role="radiogroup" aria-label="Login User Type">
-                <label class="role-pill">
-                  <input type="radio" name="loginUserType" value="Job Seeker" checked />
-                  <span class="role-pill-box">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                      <circle cx="12" cy="7" r="4"></circle>
-                    </svg>
-                    <span>Job Seeker</span>
-                  </span>
-                </label>
-
-                <label class="role-pill">
-                  <input type="radio" name="loginUserType" value="Company" />
-                  <span class="role-pill-box">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M3 21h18"></path>
-                      <path d="M5 21V7l8-4v18"></path>
-                      <path d="M19 21V11l-6-4"></path>
-                      <path d="M9 9v.01"></path>
-                      <path d="M9 12v.01"></path>
-                      <path d="M9 15v.01"></path>
-                    </svg>
-                    <span>Company</span>
-                  </span>
-                </label>
-
-                <label class="role-pill role-pill--admin">
-                  <input type="radio" name="loginUserType" value="Admin" />
-                  <span class="role-pill-box">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                    </svg>
-                    <span>Admin</span>
-                    <em class="admin-tag">Portal</em>
-                  </span>
-                </label>
-              </div>
-              <p id="loginUserTypeError" class="field-error" aria-live="polite"></p>
-            </fieldset>
-
-            <!-- Separate Admin Notice (shown only when Admin is selected) -->
-            <div id="adminNotice" class="admin-notice" hidden>
+        <div class="footer-col">
+          <h4>Contact Information</h4>
+          <ul class="contact-list">
+            <li>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="12" y1="16" x2="12" y2="12"></line>
-                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
               </svg>
-              <span>
-                <strong>Separate Admin Portal:</strong> Restricted to authorized administrators. Public sign-up is disabled for Admin accounts.
-              </span>
-            </div>
-
-            <!-- Email Address -->
-            <div class="form-field">
-              <label for="loginEmail" class="field-label">Email Address</label>
-              <div class="input-wrapper">
-                <span class="input-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="2" y="4" width="20" height="16" rx="2"></rect>
-                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
-                  </svg>
-                </span>
-                <input
-                  type="email"
-                  id="loginEmail"
-                  name="loginEmail"
-                  placeholder="seeker@example.com"
-                  autocomplete="email"
-                  required
-                />
-              </div>
-              <p id="loginEmailError" class="field-error" aria-live="polite"></p>
-            </div>
-
-            <!-- Password + Show/Hide -->
-            <div class="form-field">
-              <div class="label-row">
-                <label for="loginPassword" class="field-label">Password</label>
-                <a href="#forgot-password" id="forgotPasswordLink" class="text-link">Forgot Password?</a>
-              </div>
-              <div class="input-wrapper">
-                <span class="input-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                  </svg>
-                </span>
-                <input
-                  type="password"
-                  id="loginPassword"
-                  name="loginPassword"
-                  class="has-toggle"
-                  placeholder="Enter your password"
-                  autocomplete="current-password"
-                  required
-                />
-                <button
-                  type="button"
-                  class="password-toggle"
-                  data-target="loginPassword"
-                  aria-label="Show password"
-                  aria-pressed="false"
-                  title="Show password"
-                >
-                  <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                  </svg>
-                  <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
-                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
-                    <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
-                    <path d="m1 1 22 22"></path>
-                    <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path>
-                  </svg>
-                </button>
-              </div>
-              <p id="loginPasswordError" class="field-error" aria-live="polite"></p>
-            </div>
-
-            <button type="submit" id="loginSubmitBtn" class="btn-primary">
-              <span class="btn-text">Login</span>
-              <span class="btn-spinner" aria-hidden="true" hidden></span>
-            </button>
-          </form>
-
-          <p id="loginSignupPrompt" class="switch-prompt">
-            Don't have an account?
-            <button type="button" id="goToSignupLink" class="link-button">Sign Up</button>
-          </p>
+              <span>support@unigig.example</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+              </svg>
+              <span>+91 00000 00000 (placeholder)</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <span>Kochi, Kerala, India</span>
+            </li>
+          </ul>
         </div>
+      </div>
 
-        <!-- ==================== SIGN UP VIEW ==================== -->
-        <div id="signupView" class="auth-view" role="tabpanel" aria-labelledby="tabSignup" hidden>
-          <div class="view-header">
-            <h2>Create your account</h2>
-            <p id="signupSubtitle">Choose your account type below to register on UniGig.</p>
-          </div>
+      <div class="footer-bottom" id="footer">
+        <p>&copy; 2026 UNIGIG. Part-Time Job Finder for Students.</p>
+        <p class="footer-note">Frontend prototype &bull; Listings shown are sample demo data.</p>
+      </div>
+    </div>
+  </footer>
 
-          <!-- Step 1: Select Registration User Type (NO Admin public signup) -->
-          <fieldset class="role-fieldset signup-role-fieldset">
-            <div class="label-row">
-              <legend class="field-label">Step 1: Select Account Type</legend>
-              <span class="role-hint">Job Seeker or Company</span>
-            </div>
-
-            <div class="signup-role-grid" role="radiogroup" aria-label="Sign Up Account Type">
-              <label class="signup-role-card">
-                <input type="radio" name="signupUserType" value="Job Seeker" checked />
-                <span class="signup-role-box">
-                  <span class="signup-role-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                      <circle cx="12" cy="7" r="4"></circle>
-                    </svg>
-                  </span>
-                  <span class="signup-role-text">
-                    <strong>Job Seeker</strong>
-                    <small>Find flexible part-time jobs</small>
-                  </span>
-                </span>
-              </label>
-
-              <label class="signup-role-card">
-                <input type="radio" name="signupUserType" value="Company" />
-                <span class="signup-role-box">
-                  <span class="signup-role-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M3 21h18"></path>
-                      <path d="M5 21V7l8-4v18"></path>
-                      <path d="M19 21V11l-6-4"></path>
-                    </svg>
-                  </span>
-                  <span class="signup-role-text">
-                    <strong>Company</strong>
-                    <small>Post gigs &amp; hire talent</small>
-                  </span>
-                </span>
-              </label>
-            </div>
-          </fieldset>
-
-          <!-- JOB SEEKER REGISTRATION FORM -->
-          <form id="jobSeekerForm" class="auth-form" novalidate>
-            <div class="form-field">
-              <label for="jsFullName" class="field-label">Full Name</label>
-              <div class="input-wrapper">
-                <span class="input-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="12" cy="7" r="4"></circle>
-                  </svg>
-                </span>
-                <input type="text" id="jsFullName" name="jsFullName" placeholder="e.g., Arjun Menon" autocomplete="name" required />
-              </div>
-              <p id="jsFullNameError" class="field-error" aria-live="polite"></p>
-            </div>
-
-            <div class="field-grid-2">
-              <div class="form-field">
-                <label for="jsEmail" class="field-label">Email Address</label>
-                <div class="input-wrapper">
-                  <span class="input-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <rect x="2" y="4" width="20" height="16" rx="2"></rect>
-                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
-                    </svg>
-                  </span>
-                  <input type="email" id="jsEmail" name="jsEmail" placeholder="you@example.com" autocomplete="email" required />
-                </div>
-                <p id="jsEmailError" class="field-error" aria-live="polite"></p>
-              </div>
-
-              <div class="form-field">
-                <label for="jsPhone" class="field-label">Phone Number</label>
-                <div class="input-wrapper">
-                  <span class="input-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-                    </svg>
-                  </span>
-                  <input type="tel" id="jsPhone" name="jsPhone" placeholder="+91 98765 43210" autocomplete="tel" required />
-                </div>
-                <p id="jsPhoneError" class="field-error" aria-live="polite"></p>
-              </div>
-            </div>
-
-            <div class="field-grid-2">
-              <div class="form-field">
-                <label for="jsPassword" class="field-label">Password</label>
-                <div class="input-wrapper">
-                  <span class="input-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                      <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                    </svg>
-                  </span>
-                  <input type="password" id="jsPassword" name="jsPassword" class="has-toggle" placeholder="Min. 6 characters" autocomplete="new-password" required />
-                  <button type="button" class="password-toggle" data-target="jsPassword" aria-label="Show password" aria-pressed="false" title="Show password">
-                    <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                      <circle cx="12" cy="12" r="3"></circle>
-                    </svg>
-                    <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
-                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
-                      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
-                      <path d="m1 1 22 22"></path>
-                      <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path>
-                    </svg>
-                  </button>
-                </div>
-                <p id="jsPasswordError" class="field-error" aria-live="polite"></p>
-              </div>
-
-              <div class="form-field">
-                <label for="jsConfirmPassword" class="field-label">Confirm Password</label>
-                <div class="input-wrapper">
-                  <span class="input-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                      <path d="m9 12 2 2 4-4"></path>
-                    </svg>
-                  </span>
-                  <input type="password" id="jsConfirmPassword" name="jsConfirmPassword" class="has-toggle" placeholder="Re-enter password" autocomplete="new-password" required />
-                  <button type="button" class="password-toggle" data-target="jsConfirmPassword" aria-label="Show password" aria-pressed="false" title="Show password">
-                    <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                      <circle cx="12" cy="12" r="3"></circle>
-                    </svg>
-                    <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
-                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
-                      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
-                      <path d="m1 1 22 22"></path>
-                      <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path>
-                    </svg>
-                  </button>
-                </div>
-                <p id="jsConfirmPasswordError" class="field-error" aria-live="polite"></p>
-              </div>
-            </div>
-
-            <!-- Upload Resume -->
-            <div class="form-field">
-              <label for="jsResume" class="field-label">Upload Resume</label>
-              <label for="jsResume" class="file-upload-box" id="jsResumeBox">
-                <input
-                  type="file"
-                  id="jsResume"
-                  name="jsResume"
-                  class="file-input-hidden"
-                  accept=".pdf,.doc,.docx"
-                  required
-                />
-                <span class="file-upload-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                    <polyline points="17 8 12 3 7 8"></polyline>
-                    <line x1="12" y1="3" x2="12" y2="15"></line>
-                  </svg>
-                </span>
-                <span class="file-upload-copy">
-                  <strong id="jsResumeTitle">Click to upload your resume</strong>
-                  <small id="jsResumeMeta">PDF, DOC, or DOCX (Max 5 MB)</small>
-                </span>
-                <span class="file-upload-badge">Browse</span>
-              </label>
-              <p id="jsResumeError" class="field-error" aria-live="polite"></p>
-            </div>
-
-            <button type="submit" id="jsSubmitBtn" class="btn-primary">
-              <span class="btn-text">Create Account</span>
-              <span class="btn-spinner" aria-hidden="true" hidden></span>
-            </button>
-          </form>
-
-          <!-- COMPANY REGISTRATION FORM -->
-          <form id="companyForm" class="auth-form" novalidate hidden>
-            <div class="form-field">
-              <label for="coName" class="field-label">Company Name</label>
-              <div class="input-wrapper">
-                <span class="input-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 21h18"></path>
-                    <path d="M5 21V7l8-4v18"></path>
-                    <path d="M19 21V11l-6-4"></path>
-                  </svg>
-                </span>
-                <input type="text" id="coName" name="coName" placeholder="e.g., Apex Solutions Pvt Ltd" autocomplete="organization" required />
-              </div>
-              <p id="coNameError" class="field-error" aria-live="polite"></p>
-            </div>
-
-            <div class="field-grid-2">
-              <div class="form-field">
-                <label for="coEmail" class="field-label">Company Email</label>
-                <div class="input-wrapper">
-                  <span class="input-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <rect x="2" y="4" width="20" height="16" rx="2"></rect>
-                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
-                    </svg>
-                  </span>
-                  <input type="email" id="coEmail" name="coEmail" placeholder="hr@company.com" autocomplete="email" required />
-                </div>
-                <p id="coEmailError" class="field-error" aria-live="polite"></p>
-              </div>
-
-              <div class="form-field">
-                <label for="coPhone" class="field-label">Phone Number</label>
-                <div class="input-wrapper">
-                  <span class="input-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-                    </svg>
-                  </span>
-                  <input type="tel" id="coPhone" name="coPhone" placeholder="+91 484 234 5678" autocomplete="tel" required />
-                </div>
-                <p id="coPhoneError" class="field-error" aria-live="polite"></p>
-              </div>
-            </div>
-
-            <div class="form-field">
-              <label for="coAddress" class="field-label">Company Address</label>
-              <div class="input-wrapper">
-                <span class="input-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                    <circle cx="12" cy="10" r="3"></circle>
-                  </svg>
-                </span>
-                <input type="text" id="coAddress" name="coAddress" placeholder="Street, City, State, PIN" autocomplete="street-address" required />
-              </div>
-              <p id="coAddressError" class="field-error" aria-live="polite"></p>
-            </div>
-
-            <!-- Company Registration Document Upload -->
-            <div class="form-field">
-              <label for="coDocument" class="field-label">Company Registration Document Upload</label>
-              <label for="coDocument" class="file-upload-box" id="coDocumentBox">
-                <input
-                  type="file"
-                  id="coDocument"
-                  name="coDocument"
-                  class="file-input-hidden"
-                  accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
-                  required
-                />
-                <span class="file-upload-icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                    <polyline points="14 2 14 8 20 8"></polyline>
-                    <line x1="12" y1="18" x2="12" y2="12"></line>
-                    <line x1="9" y1="15" x2="15" y2="15"></line>
-                  </svg>
-                </span>
-                <span class="file-upload-copy">
-                  <strong id="coDocumentTitle">Upload registration certificate or license</strong>
-                  <small id="coDocumentMeta">PDF, JPG, PNG, DOC, DOCX (Max 5 MB)</small>
-                </span>
-                <span class="file-upload-badge">Browse</span>
-              </label>
-              <p id="coDocumentError" class="field-error" aria-live="polite"></p>
-            </div>
-
-            <div class="field-grid-2">
-              <div class="form-field">
-                <label for="coPassword" class="field-label">Password</label>
-                <div class="input-wrapper">
-                  <span class="input-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-                      <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                    </svg>
-                  </span>
-                  <input type="password" id="coPassword" name="coPassword" class="has-toggle" placeholder="Min. 6 characters" autocomplete="new-password" required />
-                  <button type="button" class="password-toggle" data-target="coPassword" aria-label="Show password" aria-pressed="false" title="Show password">
-                    <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                      <circle cx="12" cy="12" r="3"></circle>
-                    </svg>
-                    <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
-                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
-                      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
-                      <path d="m1 1 22 22"></path>
-                      <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path>
-                    </svg>
-                  </button>
-                </div>
-                <p id="coPasswordError" class="field-error" aria-live="polite"></p>
-              </div>
-
-              <div class="form-field">
-                <label for="coConfirmPassword" class="field-label">Confirm Password</label>
-                <div class="input-wrapper">
-                  <span class="input-icon" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                      <path d="m9 12 2 2 4-4"></path>
-                    </svg>
-                  </span>
-                  <input type="password" id="coConfirmPassword" name="coConfirmPassword" class="has-toggle" placeholder="Re-enter password" autocomplete="new-password" required />
-                  <button type="button" class="password-toggle" data-target="coConfirmPassword" aria-label="Show password" aria-pressed="false" title="Show password">
-                    <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                      <circle cx="12" cy="12" r="3"></circle>
-                    </svg>
-                    <svg class="icon-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
-                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"></path>
-                      <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"></path>
-                      <path d="m1 1 22 22"></path>
-                      <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path>
-                    </svg>
-                  </button>
-                </div>
-                <p id="coConfirmPasswordError" class="field-error" aria-live="polite"></p>
-              </div>
-            </div>
-
-            <button type="submit" id="coSubmitBtn" class="btn-primary">
-              <span class="btn-text">Register Company</span>
-              <span class="btn-spinner" aria-hidden="true" hidden></span>
-            </button>
-          </form>
-
-          <p class="switch-prompt">
-            Already have an account?
-            <button type="button" id="goToLoginLink" class="link-button">Login</button>
-          </p>
-        </div>
-      </section>
-    </section>
-  </main>
-
-  <!-- Forgot Password Modal -->
-  <div id="forgotModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="forgotModalTitle" hidden>
+  <!-- ==================== JOB / EMERGENCY DETAILS MODAL ==================== -->
+  <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalJobTitle" hidden>
     <div class="modal-card">
       <div class="modal-header">
-        <h3 id="forgotModalTitle">Reset your password</h3>
-        <button type="button" id="closeForgotModal" class="modal-close" aria-label="Close modal">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <span id="modalBadge" class="job-badge">Part-Time</span>
+        <button type="button" id="closeDetailModal" class="modal-close" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"></line>
             <line x1="6" y1="6" x2="18" y2="18"></line>
           </svg>
         </button>
       </div>
-      <p class="modal-description">
-        Enter your registered email address. Password reset links will be sent once backend services are connected.
-      </p>
-      <form id="forgotForm" novalidate>
-        <div class="form-field">
-          <label for="resetEmail" class="field-label">Email Address</label>
-          <div class="input-wrapper">
-            <span class="input-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
-                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
-              </svg>
-            </span>
-            <input type="email" id="resetEmail" placeholder="you@example.com" required />
-          </div>
-          <p id="resetEmailError" class="field-error" aria-live="polite"></p>
+      <h3 id="modalJobTitle">Job Title</h3>
+      <p id="modalCompany" class="modal-company">Company Name</p>
+
+      <dl class="modal-meta-grid">
+        <div>
+          <dt>Location</dt>
+          <dd id="modalLocation">—</dd>
         </div>
-        <div class="modal-actions">
-          <button type="button" id="cancelForgotBtn" class="btn-secondary">Cancel</button>
-          <button type="submit" class="btn-primary btn-primary--compact">Send Reset Link</button>
+        <div>
+          <dt>Schedule / Type</dt>
+          <dd id="modalType">—</dd>
         </div>
-      </form>
+        <div>
+          <dt>Pay / Salary</dt>
+          <dd id="modalPay">—</dd>
+        </div>
+        <div>
+          <dt>Timing</dt>
+          <dd id="modalTiming">—</dd>
+        </div>
+      </dl>
+
+      <p id="modalDescription" class="modal-description"></p>
+
+      <div class="modal-demo-note">
+        <strong>Demo listing preview:</strong> Live applications require backend API integration. Sign up or log in to prepare your account.
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="dismissDetailModal" class="btn-secondary">Close</button>
+        <a href="login.html" class="btn-primary">Continue to Login</a>
+      </div>
     </div>
   </div>
 
