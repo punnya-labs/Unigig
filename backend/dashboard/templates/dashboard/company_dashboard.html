@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Company Dashboard | UniGig</title>
+  <style>
+    :root { color-scheme: light; --ink:#263128; --muted:#687267; --line:#e4e2d9; --paper:#f6f4ee; --white:#fffefa; --accent:#eaa888; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+    header { display:flex; align-items:center; justify-content:space-between; gap:18px; padding:16px max(24px,calc((100vw - 1080px)/2)); background:var(--white); border-bottom:1px solid var(--line); }
+    .brand { color:var(--ink); text-decoration:none; font-size:1.15rem; font-weight:800; letter-spacing:-.04em; }
+    .brand span { color:#a44f35; }
+    .header-actions { display:flex; align-items:center; gap:18px; }
+    a { color:#88462f; }
+    button { border:0; border-radius:999px; background:var(--ink); color:white; padding:10px 18px; font:inherit; font-weight:650; cursor:pointer; }
+    main { width:min(920px,calc(100% - 32px)); margin:42px auto; }
+    .welcome { margin-bottom:24px; }
+    .eyebrow { color:var(--muted); font-size:.78rem; font-weight:750; letter-spacing:.12em; text-transform:uppercase; }
+    h1 { margin:4px 0 6px; font-size:clamp(1.8rem,4vw,2.6rem); letter-spacing:-.05em; }
+    .welcome p { margin:0; color:var(--muted); }
+    .card { background:var(--white); border:1px solid var(--line); border-radius:20px; padding:26px; box-shadow:0 12px 32px #2631280a; }
+    .status-row { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; }
+    .status-row h2 { margin:0 0 5px; font-size:1.15rem; }
+    .status-row p { margin:0; color:var(--muted); }
+    .badge { flex:none; border-radius:999px; padding:6px 12px; background:#f6edcf; color:#75581a; font-size:.85rem; font-weight:750; }
+    .badge.approved { background:#e0f0e3; color:#245b34; }
+    .badge.rejected { background:#fbe5e1; color:#9a3329; }
+    .details { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; border-top:1px solid var(--line); margin-top:24px; padding-top:20px; }
+    .detail-label { display:block; color:var(--muted); font-size:.8rem; margin-bottom:3px; }
+    .detail-value { font-weight:650; overflow-wrap:anywhere; }
+    .note { margin-top:20px; padding:14px 16px; border-radius:12px; background:#f3f1e9; color:#4e594f; }
+    .note[hidden] { display:none; }
+    .privacy { margin-top:20px; padding:18px; border-radius:14px; background:#f1f0e9; }
+    .privacy h3 { margin:0 0 4px; font-size:1rem; }
+    .privacy p { margin:0; color:var(--muted); }
+    .overlay { position:fixed; inset:0; display:grid; place-items:center; padding:20px; background:#18221dcc; z-index:5; }
+    .overlay[hidden] { display:none; }
+    .dialog { width:min(480px,100%); padding:28px; border-radius:20px; background:var(--white); box-shadow:0 24px 80px #0005; }
+    .dialog-mark { display:grid; place-items:center; width:46px; height:46px; margin-bottom:16px; border-radius:50%; background:#e0f0e3; color:#245b34; font-weight:850; font-size:1.35rem; }
+    .dialog-mark.rejected { background:#fbe5e1; color:#9a3329; }
+    .dialog h2 { margin:0 0 8px; }
+    .dialog p { color:var(--muted); white-space:pre-wrap; }
+    @media (max-width:600px) { header { padding:14px 18px; } .header-actions { gap:10px; } .header-actions>a { display:none; } main { margin:28px auto; } .card { padding:20px; } .status-row { display:block; } .badge { display:inline-block; margin-top:12px; } .details { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">UNI<span>GIG</span> <small>Company</small></a>
+    <div class="header-actions">
+      <a href="/">View public marketplace</a>
+      <form method="post" action="/admin-logout/">{% csrf_token %}<button type="submit">Log out</button></form>
+    </div>
+  </header>
+  <main>
+    <section class="welcome">
+      <div class="eyebrow">Company workspace</div>
+      <h1>Welcome, {{ company_profile.company_name|default:request.user.username }}</h1>
+      <p>Manage your company account and check its verification status.</p>
+    </section>
+    <section class="card" aria-labelledby="verificationHeading">
+      <div class="status-row">
+        <div><h2 id="verificationHeading">Company verification</h2><p id="statusDescription">Your current review status appears here.</p></div>
+        <span class="badge" id="statusBadge">Pending review</span>
+      </div>
+      <div class="details">
+        <div><span class="detail-label">Company</span><span class="detail-value" id="companyName">{{ company_profile.company_name|default:request.user.username }}</span></div>
+        <div><span class="detail-label">Account email</span><span class="detail-value">{{ request.user.email }}</span></div>
+        <div><span class="detail-label">Address</span><span class="detail-value">{{ company_profile.company_address|default:"Not provided" }}</span></div>
+        <div><span class="detail-label">Verification documents</span><span class="detail-value">{{ company_profile.documents.count }}</span></div>
+      </div>
+      <div class="note" id="verificationNote" hidden></div>
+      <div class="privacy">
+        <h3>Public profile visibility</h3>
+        <p id="visibilityDescription">Your company details and gigs stay hidden from the public marketplace until an administrator approves your account.</p>
+      </div>
+    </section>
+  </main>
+  <div class="overlay" id="statusDialog" hidden>
+    <section class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dialogTitle" aria-describedby="dialogMessage">
+      <div class="dialog-mark" id="dialogMark" aria-hidden="true">✓</div>
+      <h2 id="dialogTitle">Company review update</h2>
+      <p id="dialogMessage"></p>
+      <button type="button" id="dismissDialog">Got it</button>
+    </section>
+  </div>
+  <script>
+    const badge = document.getElementById("statusBadge");
+    const description = document.getElementById("statusDescription");
+    const note = document.getElementById("verificationNote");
+    const visibility = document.getElementById("visibilityDescription");
+    const dialog = document.getElementById("statusDialog");
+    const dialogTitle = document.getElementById("dialogTitle");
+    const dialogMessage = document.getElementById("dialogMessage");
+    const dialogMark = document.getElementById("dialogMark");
+    const dismissDialog = document.getElementById("dismissDialog");
+    const notificationKey = "unigig-company-verification-{{ request.user.pk }}";
+    let currentStatus = null;
+
+    function showReviewAlert(status, reason) {
+      const approved = status === "approved";
+      dialogTitle.textContent = approved ? "Company approved" : "Company verification rejected";
+      dialogMessage.textContent = approved
+        ? "Your company account has been approved. Your company details and eligible gigs can now appear in the public marketplace."
+        : `Your company account was not approved.${reason ? `\n\nReason: ${reason}` : " Please contact support for details."}`;
+      dialogMark.textContent = approved ? "✓" : "!";
+      dialogMark.classList.toggle("rejected", !approved);
+      dialog.hidden = false;
+      dismissDialog.focus();
+    }
+
+    dismissDialog.addEventListener("click", () => { dialog.hidden = true; });
+    dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.hidden = true; });
+    document.addEventListener("keydown", (event) => { if (event.key === "Escape") dialog.hidden = true; });
+
+    async function refreshVerificationStatus() {
+      try {
+        const response = await fetch("/api/company/dashboard-status/", { credentials: "include", cache: "no-store" });
+        if (!response.ok) return;
+        const data = await response.json();
+        const status = data.verification_status;
+        const label = status === "approved" ? "Approved" : status === "rejected" ? "Rejected" : "Pending review";
+        badge.textContent = label;
+        badge.className = `badge ${status === "approved" || status === "rejected" ? status : ""}`;
+        description.textContent = status === "approved"
+          ? "Your company verification is complete."
+          : status === "rejected"
+            ? "Your company verification was rejected. Review the administrator’s note below."
+            : "Your account is active. An administrator is reviewing your company information.";
+        visibility.textContent = data.is_public
+          ? "Your company has been approved. Its company details and eligible gigs may appear in the public marketplace."
+          : "Your company details and gigs stay hidden from the public marketplace until an administrator approves your account.";
+        note.hidden = !data.verification_note;
+        note.textContent = data.verification_note || "";
+
+        if (currentStatus === null) {
+          const previouslySeen = sessionStorage.getItem(notificationKey);
+          if ((status === "approved" || status === "rejected") && previouslySeen !== status) {
+            showReviewAlert(status, data.verification_note);
+          }
+        } else if (status !== currentStatus && (status === "approved" || status === "rejected")) {
+          showReviewAlert(status, data.verification_note);
+        }
+        currentStatus = status;
+        sessionStorage.setItem(notificationKey, status);
+      } catch (_error) {
+        description.textContent = "Could not refresh the review status. Please reload the page.";
+      }
+    }
+
+    refreshVerificationStatus();
+    window.setInterval(refreshVerificationStatus, 10000);
+  </script>
+</body>
+</html>

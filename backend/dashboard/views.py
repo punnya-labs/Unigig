@@ -14,7 +14,7 @@ from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import AllowAny, IsAdminUser
+from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 
 from .models import (
@@ -279,7 +279,8 @@ def auth_login(request):
         "authenticated": True,
         "username": user.username,
         "role": role,
-        "redirect": "/",
+        "verification_status": profile.verification_status if profile else "unverified",
+        "redirect": "/company-dashboard/" if role == "employer" else "/",
     })
 
 
@@ -288,7 +289,11 @@ def auth_login(request):
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def public_gigs(_request):
-    qs = Gig.objects.select_related("employer", "category").filter(status="open")
+    qs = Gig.objects.select_related("employer", "employer__profile", "category").filter(
+        status="open",
+        employer__profile__role="employer",
+        employer__profile__verification_status="approved",
+    )
     results = []
     for g in qs:
         employer_name = getattr(getattr(g.employer, "profile", None), "company_name", "") or g.employer.username
@@ -338,6 +343,30 @@ def admin_panel_page(request):
     if not (request.user.is_authenticated and request.user.is_staff):
         return redirect("/login.html")
     return render(request, "dashboard/admin_panel.html", {"admin_user": request.user})
+
+
+@ensure_csrf_cookie
+def company_dashboard_page(request):
+    if not request.user.is_authenticated:
+        return redirect("/login.html?next=/company-dashboard/")
+    profile = getattr(request.user, "profile", None)
+    if not profile or profile.role != "employer":
+        return redirect("/")
+    return render(request, "dashboard/company_dashboard.html", {"company_profile": profile})
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def company_dashboard_status(request):
+    profile = getattr(request.user, "profile", None)
+    if not profile or profile.role != "employer":
+        return Response({"detail": "A company account is required."}, status=status.HTTP_403_FORBIDDEN)
+    return Response({
+        "company_name": profile.company_name or request.user.username,
+        "verification_status": profile.verification_status,
+        "verification_note": profile.verification_note,
+        "is_public": profile.verification_status == "approved",
+    })
 
 
 @require_POST

@@ -436,14 +436,10 @@ document.addEventListener("DOMContentLoaded", () => {
       if (gigsRes.ok) {
         const gigsData = await gigsRes.json();
         const rows = Array.isArray(gigsData.results) ? gigsData.results : [];
-        if (rows.length > 0) {
-          const standard = rows.filter((g) => g.gig_type !== "urgent");
-          const urgent = rows.filter((g) => g.gig_type === "urgent");
-          if (standard.length > 0) activeJobs = standard;
-          if (urgent.length > 0) activeEmergencyGigs = urgent;
-          renderJobs();
-          renderEmergencyGigs();
-        }
+        activeJobs = rows.filter((g) => g.gig_type !== "urgent");
+        activeEmergencyGigs = rows.filter((g) => g.gig_type === "urgent");
+        renderJobs();
+        renderEmergencyGigs();
       }
       if (annRes.ok) {
         const annData = await annRes.json();
