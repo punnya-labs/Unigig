@@ -114,6 +114,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   ];
 
+  // Active job datasets (populated from PostgreSQL API when served via Django; falls back to sample data offline)
+  let activeJobs = [...SAMPLE_JOBS];
+  let activeEmergencyGigs = [...EMERGENCY_GIGS];
+
   // State
   let activeCategory = "All";
   let keywordQuery = "";
@@ -231,7 +235,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const kw = keywordQuery.trim().toLowerCase();
     const loc = locationQuery.trim().toLowerCase();
 
-    const filtered = SAMPLE_JOBS.filter((job) => {
+    const filtered = activeJobs.filter((job) => {
       const matchesCategory = activeCategory === "All" || job.category === activeCategory;
       const matchesKeyword =
         !kw ||
@@ -261,7 +265,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ==================== RENDER EMERGENCY GIGS ====================
   function renderEmergencyGigs() {
     if (!emergencyGrid) return;
-    emergencyGrid.innerHTML = EMERGENCY_GIGS.map(
+    emergencyGrid.innerHTML = activeEmergencyGigs.map(
       (gig) => `
       <article class="emergency-card">
         <div>
@@ -370,8 +374,8 @@ document.addEventListener("DOMContentLoaded", () => {
   function openModalForItem(itemId, triggerEl) {
     if (!detailModal) return;
     const item =
-      SAMPLE_JOBS.find((job) => job.id === itemId) ||
-      EMERGENCY_GIGS.find((gig) => gig.id === itemId);
+      activeJobs.find((job) => job.id === itemId) ||
+      activeEmergencyGigs.find((gig) => gig.id === itemId);
     if (!item) return;
 
     const isEmergency = item.id.startsWith("emg-");
@@ -422,7 +426,49 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  // Load live open gigs & announcements from PostgreSQL API
+  async function loadLiveMarketplace() {
+    try {
+      const [gigsRes, annRes] = await Promise.all([
+        fetch("/api/public/gigs/"),
+        fetch("/api/public/announcements/"),
+      ]);
+      if (gigsRes.ok) {
+        const gigsData = await gigsRes.json();
+        const rows = Array.isArray(gigsData.results) ? gigsData.results : [];
+        if (rows.length > 0) {
+          const standard = rows.filter((g) => g.gig_type !== "urgent");
+          const urgent = rows.filter((g) => g.gig_type === "urgent");
+          if (standard.length > 0) activeJobs = standard;
+          if (urgent.length > 0) activeEmergencyGigs = urgent;
+          renderJobs();
+          renderEmergencyGigs();
+        }
+      }
+      if (annRes.ok) {
+        const annData = await annRes.json();
+        const list = Array.isArray(annData.results) ? annData.results : [];
+        if (list.length > 0 && !document.getElementById("liveAnnouncementBar")) {
+          const top = list[0];
+          const bar = document.createElement("div");
+          bar.id = "liveAnnouncementBar";
+          bar.setAttribute("role", "status");
+          bar.style.cssText =
+            "background:#F3E3B8;border-bottom:1px solid #E3D09E;color:#2B312A;padding:10px 18px;text-align:center;font-size:0.86rem;font-weight:700;";
+          bar.textContent = `${top.title}: ${top.message}`;
+          const header = document.getElementById("siteHeader");
+          if (header && header.parentNode) {
+            header.parentNode.insertBefore(bar, header.nextSibling);
+          }
+        }
+      }
+    } catch (_err) {
+      // Offline / file:// preview keeps clearly-marked sample demo data
+    }
+  }
+
   // Initial render
   renderJobs();
   renderEmergencyGigs();
+  loadLiveMarketplace();
 });

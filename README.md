@@ -1,29 +1,68 @@
-﻿# UniGig
+# UniGig — Part-Time Job Finder
 
-UniGig is a student and local-employer gig marketplace. The repository contains the Module 5 admin shell scaffold.
+Student and local-employer gig marketplace using **Python Django + DRF** (backend API) with a future **React Native (Expo)** mobile app.
 
-- frontend: React and TypeScript dashboard, responsive navigation, overview cards, pending work, and audit trail presentation.
-- backend: Django and Django REST Framework project with a protected overview endpoint.
-- Existing public HTML pages remain at the repository root while the admin app is developed separately.
+## Project Structure
 
-## Run locally
+```text
+Unigig/
+├── .env.example        # Environment variables template (PostgreSQL & Django)
+├── .gitignore
+├── agent.md            # Master project & architecture guide
+├── README.md
+├── docs/
+│   └── modules.md      # Phase & module breakdown
+├── web/                # Public landing, login & sign-up frontend
+│   ├── index.html
+│   ├── login.html
+│   ├── signup.html
+│   ├── css/
+│   │   ├── style.css
+│   │   └── auth.css
+│   └── js/
+│       ├── script.js
+│       └── auth.js
+├── backend/            # Django + DRF backend API
+│   ├── manage.py
+│   ├── requirements.txt
+│   ├── config/
+│   └── dashboard/
+└── frontend/           # React + TypeScript Admin Console (Vite)
+    ├── index.html
+    ├── package.json
+    └── src/
+```
 
-Frontend (Node.js):
+## Run Backend + Landing Page (Recommended)
 
-    cd frontend
-    npm install
-    npm run dev
+```powershell
+cd backend
+.\venv\Scripts\activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver
+```
 
-Backend (Python):
+Then open:
+- **Landing Page:** http://127.0.0.1:8000/
+- **Login Page:** http://127.0.0.1:8000/login.html
+- **Sign Up Page:** http://127.0.0.1:8000/signup.html
+- **API Status:** http://127.0.0.1:8000/api/
+- **Django Admin:** http://127.0.0.1:8000/django-admin/
 
-    cd backend
-    python -m venv .venv
-    .venv\Scripts\activate
-    pip install -r requirements.txt
-    python manage.py migrate
-    python manage.py createsuperuser
-    python manage.py runserver
+## Switch from SQLite to PostgreSQL
 
-Vite proxies /api and /django-admin to Django on 127.0.0.1:8000. Create a staff user with createsuperuser, then open the frontend and use its sign-in link. Both the session check and dashboard endpoint require an authenticated staff account. The dashboard labels its figures as preview values until the API returns live data.
+Currently local development defaults to **SQLite** (`backend/db.sqlite3`). To connect PostgreSQL:
 
-The API currently returns zero counts and empty queues because marketplace models and audit records have not been implemented. Modules 6–8 will connect the overview to those data sources. Development settings use SQLite and a placeholder secret key; replace these through environment based settings before deployment.
+1. Install PostgreSQL and create a database (e.g. `unigig`).
+2. Copy `.env.example` to `.env` and fill in `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_HOST`, and `POSTGRES_PORT`.
+3. Uncomment `psycopg[binary]` in `backend/requirements.txt` and run `pip install -r requirements.txt`.
+4. Run `python manage.py migrate` and `python manage.py createsuperuser`.
+
+## Run React Admin Console (Optional, requires Node.js)
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```

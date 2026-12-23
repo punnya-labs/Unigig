@@ -62,6 +62,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (textEl) textEl.textContent = isLoading ? loadingLabel : defaultLabel;
   }
 
+  function getCookie(name) {
+    const match = document.cookie.match(new RegExp("(^|; )" + name + "=([^;]*)"));
+    return match ? decodeURIComponent(match[2]) : "";
+  }
+
   function isValidEmail(value) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
   }
@@ -166,18 +171,21 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
 
-    loginForm.addEventListener("submit", (event) => {
+    // Ensure CSRF cookie is issued for Django session authentication
+    fetch("/api/auth/csrf/", { credentials: "include" }).catch(() => {});
+
+    loginForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       clearStatus();
 
-      const email = loginEmail.value.trim();
+      const identifier = loginEmail.value.trim();
       const password = loginPassword.value;
       let isValid = true;
 
-      if (!email) {
-        setFieldError(loginEmail, "loginEmailError", "Email address is required.");
+      if (!identifier) {
+        setFieldError(loginEmail, "loginEmailError", "Email address or username is required.");
         isValid = false;
-      } else if (!isValidEmail(email)) {
+      } else if (identifier.includes("@") && !isValidEmail(identifier)) {
         setFieldError(loginEmail, "loginEmailError", "Please enter a valid email address.");
         isValid = false;
       } else {
@@ -199,10 +207,30 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      showStatus(
-        `Form validated for ${email}. Connect your backend authentication API to complete login (no demo session created).`,
-        "info"
-      );
+      setButtonLoading(loginSubmitBtn, true, "Login", "Signing in...");
+      try {
+        if (!getCookie("csrftoken")) {
+          await fetch("/api/auth/csrf/", { credentials: "include" });
+        }
+        const response = await fetch("/api/auth/login/", {
+          method: "POST",
+          credentials: "include",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCookie("csrftoken"),
+          },
+          body: JSON.stringify({ identifier, password }),
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(data.detail || "Unable to sign in. Please check your credentials.");
+        }
+        showStatus("Login successful! Redirecting...", "success");
+        window.location.href = data.redirect || "/";
+      } catch (err) {
+        setButtonLoading(loginSubmitBtn, false, "Login", "Signing in...");
+        showStatus(err.message || "Unable to connect to authentication server.", "error");
+      }
     });
 
     // Forgot Password Modal
@@ -280,9 +308,87 @@ document.addEventListener("DOMContentLoaded", () => {
     const coEmail = document.getElementById("coEmail");
     const coPhone = document.getElementById("coPhone");
     const coAddress = document.getElementById("coAddress");
+    const coDocuments = document.getElementById("coDocuments");
+    const coDocsList = document.getElementById("coDocsList");
     const coPassword = document.getElementById("coPassword");
     const coConfirmPassword = document.getElementById("coConfirmPassword");
     const coSubmitBtn = document.getElementById("coSubmitBtn");
+
+    let selectedCompanyFiles = [];
+    const ALLOWED_EXT = [".pdf", ".jpg", ".jpeg", ".png"];
+    const MAX_FILES = 5;
+    const MAX_SIZE = 5 * 1024 * 1024;
+
+    function formatSize(bytes) {
+      if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function renderCompanyFiles() {
+      if (!coDocsList) return;
+      coDocsList.innerHTML = "";
+      selectedCompanyFiles.forEach((file, index) => {
+        const li = document.createElement("li");
+        li.className = "file-item";
+
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "file-item-name";
+        nameSpan.textContent = file.name;
+
+        const sizeSpan = document.createElement("span");
+        sizeSpan.className = "file-item-size";
+        sizeSpan.textContent = formatSize(file.size);
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "file-remove-btn";
+        removeBtn.setAttribute("aria-label", `Remove ${file.name}`);
+        removeBtn.textContent = "×";
+        removeBtn.addEventListener("click", () => {
+          selectedCompanyFiles.splice(index, 1);
+          renderCompanyFiles();
+          setFieldError(coDocuments, "coDocumentsError", "");
+        });
+
+        li.appendChild(nameSpan);
+        li.appendChild(sizeSpan);
+        li.appendChild(removeBtn);
+        coDocsList.appendChild(li);
+      });
+    }
+
+    if (coDocuments) {
+      coDocuments.addEventListener("change", () => {
+        const incoming = Array.from(coDocuments.files || []);
+        let errorMsg = "";
+
+        for (const file of incoming) {
+          const dotIdx = file.name.lastIndexOf(".");
+          const ext = dotIdx >= 0 ? file.name.slice(dotIdx).toLowerCase() : "";
+          if (!ALLOWED_EXT.includes(ext)) {
+            errorMsg = `'${file.name}' is not allowed. Use PDF, JPG, JPEG, or PNG.`;
+            continue;
+          }
+          if (file.size > MAX_SIZE) {
+            errorMsg = `'${file.name}' exceeds the 5 MB size limit.`;
+            continue;
+          }
+          const isDuplicate = selectedCompanyFiles.some(
+            (existing) => existing.name === file.name && existing.size === file.size
+          );
+          if (isDuplicate) continue;
+          if (selectedCompanyFiles.length >= MAX_FILES) {
+            errorMsg = `Maximum ${MAX_FILES} documents allowed.`;
+            break;
+          }
+          selectedCompanyFiles.push(file);
+        }
+
+        coDocuments.value = "";
+        renderCompanyFiles();
+        setFieldError(coDocuments, "coDocumentsError", errorMsg);
+      });
+    }
 
     function updateSignupType() {
       const checked = document.querySelector('input[name="signupAccountType"]:checked');
@@ -318,7 +424,51 @@ document.addEventListener("DOMContentLoaded", () => {
     attachPasswordMatchCheck(jsPassword, jsConfirmPassword, "jsConfirmPasswordError");
     attachPasswordMatchCheck(coPassword, coConfirmPassword, "coConfirmPasswordError");
 
-    jobSeekerForm.addEventListener("submit", (event) => {
+    // Ensure CSRF cookie is issued for registration calls
+    fetch("/api/auth/csrf/", { credentials: "include" }).catch(() => {});
+
+    async function submitRegistration(payload, button, defaultLabel, files = []) {
+      setButtonLoading(button, true, defaultLabel, "Creating account...");
+      try {
+        if (!getCookie("csrftoken")) {
+          await fetch("/api/auth/csrf/", { credentials: "include" });
+        }
+        let body;
+        const headers = { "X-CSRFToken": getCookie("csrftoken") };
+        if (files.length > 0) {
+          const formData = new FormData();
+          Object.entries(payload).forEach(([k, v]) => formData.append(k, v));
+          files.forEach((f) => formData.append("documents", f));
+          body = formData;
+        } else {
+          headers["Content-Type"] = "application/json";
+          body = JSON.stringify(payload);
+        }
+        const response = await fetch("/api/auth/register/", {
+          method: "POST",
+          credentials: "include",
+          headers,
+          body,
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          throw new Error(data.detail || "Unable to create account. Please check your details.");
+        }
+        showStatus(
+          data.message || "Account created! Queued for admin verification. Redirecting to login...",
+          "success"
+        );
+        window.setTimeout(() => {
+          window.location.href = "/login.html";
+        }, 1200);
+      } catch (err) {
+        showStatus(err.message || "Unable to connect to registration server.", "error");
+      } finally {
+        setButtonLoading(button, false, defaultLabel, "Creating account...");
+      }
+    }
+
+    jobSeekerForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       clearStatus();
 
@@ -381,13 +531,21 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      showStatus(
-        `Job Seeker details validated for ${fullName} (${email}). Connect your backend registration API to create the account.`,
-        "info"
+      await submitRegistration(
+        {
+          account_type: "job_seeker",
+          full_name: fullName,
+          email,
+          phone,
+          password,
+          confirm_password: confirmPassword,
+        },
+        jsSubmitBtn,
+        "Create Account"
       );
     });
 
-    companyForm.addEventListener("submit", (event) => {
+    companyForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       clearStatus();
 
@@ -453,14 +611,31 @@ document.addEventListener("DOMContentLoaded", () => {
         setFieldError(coConfirmPassword, "coConfirmPasswordError", "");
       }
 
+      if (selectedCompanyFiles.length === 0) {
+        setFieldError(coDocuments, "coDocumentsError", "Please upload at least one company verification document.");
+        isValid = false;
+      } else {
+        setFieldError(coDocuments, "coDocumentsError", "");
+      }
+
       if (!isValid) {
         showStatus("Please fix the highlighted Company fields.", "error");
         return;
       }
 
-      showStatus(
-        `Company details validated for ${companyName} (${email}). Connect your backend registration API to create the account.`,
-        "info"
+      await submitRegistration(
+        {
+          account_type: "company",
+          company_name: companyName,
+          email,
+          phone,
+          company_address: address,
+          password,
+          confirm_password: confirmPassword,
+        },
+        coSubmitBtn,
+        "Create Account",
+        selectedCompanyFiles
       );
     });
 

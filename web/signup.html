@@ -10,7 +10,7 @@
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="auth.css" />
+  <link rel="stylesheet" href="css/auth.css" />
 </head>
 <body>
   <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -369,6 +369,34 @@
             <p id="coAddressError" class="field-error" aria-live="polite"></p>
           </div>
 
+          <div class="form-field">
+            <label for="coDocuments" class="field-label">Company Verification Documents <span class="label-optional">(Multiple allowed)</span></label>
+            <label for="coDocuments" class="file-dropzone" id="coDocsDropzone">
+              <input
+                type="file"
+                id="coDocuments"
+                name="documents"
+                class="file-input-sr"
+                accept=".pdf,.jpg,.jpeg,.png"
+                multiple
+              />
+              <span class="file-dropzone-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+              </span>
+              <span class="file-dropzone-copy">
+                <strong>Upload registration certificates, GST, or license</strong>
+                <small>PDF, JPG, JPEG, or PNG &bull; Up to 5 files, max 5 MB each &bull; Private (Admin review only)</small>
+              </span>
+              <span class="file-dropzone-btn">Choose Files</span>
+            </label>
+            <ul id="coDocsList" class="file-list" aria-live="polite"></ul>
+            <p id="coDocumentsError" class="field-error" aria-live="polite"></p>
+          </div>
+
           <div class="field-grid-2">
             <div class="form-field">
               <label for="coPassword" class="field-label">Password</label>
@@ -437,6 +465,6 @@
     </section>
   </main>
 
-  <script src="auth.js"></script>
+  <script src="js/auth.js"></script>
 </body>
 </html>

@@ -872,6 +872,148 @@ body {
   color: var(--error-color);
 }
 
+.label-optional {
+  font-weight: 600;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+/* Multiple Company Document Upload */
+.file-dropzone {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: var(--radius-sm);
+  border: 1.5px dashed var(--pistachio-300);
+  background: var(--pistachio-100);
+  cursor: pointer;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.file-dropzone:hover {
+  border-color: var(--apricot-400);
+  background: var(--apricot-100);
+}
+
+.file-dropzone:focus-within {
+  outline: 2px solid var(--apricot-400);
+  outline-offset: 2px;
+}
+
+.file-input-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+.file-dropzone-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--form-surface);
+  border: 1px solid var(--border-soft);
+  color: var(--apricot-text);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.file-dropzone-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.file-dropzone-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.file-dropzone-copy strong {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.file-dropzone-copy small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.file-dropzone-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--buttercup);
+  border: 1px solid var(--buttercup-border);
+  color: var(--ink-primary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.file-list {
+  list-style: none;
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.file-list:empty {
+  display: none;
+}
+
+.file-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: var(--oat-bg);
+  border: 1px solid var(--border-soft);
+  font-size: 0.8rem;
+}
+
+.file-item-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  color: var(--ink-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.file-item-size {
+  font-size: 0.73rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.file-remove-btn {
+  border: none;
+  background: var(--apricot-100);
+  color: var(--apricot-text);
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-weight: 800;
+  cursor: pointer;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.file-remove-btn:hover {
+  background: var(--apricot-300);
+  color: var(--ink-primary);
+}
+
 .text-link {
   color: var(--apricot-text);
   font-size: 0.84rem;

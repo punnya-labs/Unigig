@@ -1,4 +1,4 @@
-# UniGig Module Breakdown
+ # UniGig Module Breakdown
 
 This list turns the project guide into cohesive implementation modules. The Admin Module is the first milestone. Build the shared admin foundation before splitting work across admin areas.
 
@@ -46,3 +46,23 @@ Start with modules **1–4**, then **5**. After the shared shell is agreed, buil
 ## Current repository starting point
 
 The repository currently contains a small static web interface (`index.html`, login/signup pages, JavaScript, and CSS). It does not yet contain the React/TypeScript frontend, Django/DRF backend, database, or admin module described in the project guide. Module 1 should therefore record the architecture/bootstrap decision before feature implementation starts.
+
+## Phase 1 discussion — Gig and platform management
+
+This module is the admin operations workspace for marketplace content and gig progress. It should let authorised staff find a gig, understand its current state and related activity, and take a reasoned, traceable moderation action.
+
+### Admin capabilities
+
+- Search and filter gigs by title, employer, category, lifecycle state, urgency, and date; inspect structured details and the employer verification level.
+- Review reported gigs and apply a documented decision. Pause, close, or remove a gig only with the required permission and reason, recording an audit event. Removal is a soft moderation state that preserves records and history.
+- Manage categories and skills (create, edit, reorder, disable, archive). Disabling a category must not orphan existing gigs.
+- Inspect reports, complaints, reviews, applications, assignments, interviews, attendance, completion, and dispute states. Admin visibility does not permit impersonating participants, forging check-ins, or silently changing agreed assignment terms.
+- Show audit history with actor, action, target, timestamp, reason, and relevant before/after state.
+
+### Lifecycle and safety rules
+
+The backend owns the transition graph. Typical gig states are `DRAFT → PENDING_REVIEW → OPEN → PAUSED/CLOSED → IN_PROGRESS → COMPLETED`, with `CANCELLED`, `EXPIRED`, and `DISPUTED` as applicable. Actions invalid for the current state must be rejected server-side. A selected worker's versioned gig brief remains the agreement snapshot if the original post changes. Reports and disputes keep their resolution history; finance records are not modified through gig moderation.
+
+### Dependencies and acceptance criteria
+
+Depends on the admin shell, role/permission checks, audit service, and gig/application/assignment domain models. The milestone is ready when an authorised admin can filter and inspect gigs; perform permitted moderation with a required reason; manage categories without breaking references; inspect linked operational states; and see persisted audit history. API and database support are required for production. The current static repository can demonstrate the interaction and visual structure only; sample data is not an authority for real admin decisions.
