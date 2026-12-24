@@ -1,10 +1,18 @@
 import mimetypes
-from datetime import timedelta
+import json
+import os
+import urllib.error
+import urllib.request
+import re
+import secrets
+from datetime import datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model, login, logout
+from django.contrib.auth.hashers import check_password, make_password
+from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.http import FileResponse, Http404
 from django.shortcuts import redirect, render
@@ -20,12 +28,18 @@ from rest_framework.response import Response
 from .models import (
     AIMonitorEvent,
     Announcement,
+    Application,
+    Attendance,
     AuditLog,
     Category,
     Gig,
+    GigInvitation,
+    Interview,
+    JobOffer,
     Report,
     Review,
     SecurityEvent,
+    StudentDocument,
     Transaction,
     UserProfile,
     VerificationDocument,
@@ -204,6 +218,9 @@ def auth_register(request):
         f"New {role} account registered ({company_name or full_name}). Queued for verification.",
         request=request,
     )
+    redirect_to = "/company-dashboard/" if role == "employer" else "/job-seeker-dashboard/"
+    if role == "employer":
+        login(request, user)
     return Response(
         {
             "created": True,
@@ -212,7 +229,8 @@ def auth_register(request):
             "role": role,
             "documents_uploaded": len(uploaded_docs) if role == "employer" else 0,
             "verification_status": "pending",
-            "message": "Account created successfully and queued for admin verification. You can now log in.",
+            "message": "Company account created. Your dashboard is ready; job publishing will unlock after admin verification." if role == "employer" else "Account created successfully. You can now log in.",
+            "redirect": redirect_to if role == "employer" else "/login.html",
         },
         status=status.HTTP_201_CREATED,
     )
@@ -280,7 +298,7 @@ def auth_login(request):
         "username": user.username,
         "role": role,
         "verification_status": profile.verification_status if profile else "unverified",
-        "redirect": "/company-dashboard/" if role == "employer" else "/",
+        "redirect": "/company-dashboard/" if role == "employer" else "/job-seeker-dashboard/" if role == "job_seeker" else "/",
     })
 
 
@@ -294,6 +312,33 @@ def public_gigs(_request):
         employer__profile__role="employer",
         employer__profile__verification_status="approved",
     )
+    query = (_request.GET.get("q") or _request.GET.get("title") or "").strip()
+    location = _request.GET.get("location", "").strip()
+    category = _request.GET.get("category", "").strip()
+    if query:
+        qs = qs.filter(Q(title__icontains=query) | Q(description__icontains=query) | Q(requirements__icontains=query))
+    if location:
+        qs = qs.filter(location__icontains=location)
+    if category:
+        qs = qs.filter(category_id=int(category)) if category.isdigit() else qs.filter(category__slug=slugify(category))
+    try:
+        min_pay = _request.GET.get("pay_min", "").strip()
+        max_pay = _request.GET.get("pay_max", "").strip()
+        if min_pay:
+            minimum = Decimal(min_pay)
+            if not minimum.is_finite() or minimum < 0:
+                raise InvalidOperation
+            qs = qs.filter(pay_amount__gte=minimum)
+        if max_pay:
+            maximum = Decimal(max_pay)
+            if not maximum.is_finite() or maximum < 0:
+                raise InvalidOperation
+            qs = qs.filter(pay_amount__lte=maximum)
+        if min_pay and max_pay and Decimal(min_pay) > Decimal(max_pay):
+            return Response({"detail": "Minimum salary cannot be greater than maximum salary."}, status=status.HTTP_400_BAD_REQUEST)
+    except (InvalidOperation, ValueError):
+        return Response({"detail": "Salary filters must be valid numbers."}, status=status.HTTP_400_BAD_REQUEST)
+    qs = qs[:100]
     results = []
     for g in qs:
         employer_name = getattr(getattr(g.employer, "profile", None), "company_name", "") or g.employer.username
@@ -301,15 +346,26 @@ def public_gigs(_request):
             "id": f"db-{g.pk}",
             "title": g.title,
             "company": employer_name,
+            "company_id": g.employer_id,
             "location": g.location,
             "category": g.category.name,
+            "category_id": g.category_id,
             "gig_type": g.gig_type,
             "type": f"{g.get_gig_type_display()} • {g.get_work_mode_display()}",
             "salary": f"₹{_format_money(g.pay_amount)} {g.pay_basis}",
+            "pay_amount": _format_money(g.pay_amount),
+            "pay_basis": g.pay_basis,
+            "work_mode": g.work_mode,
             "timing": g.timing or "Flexible schedule",
             "description": g.description or "Verified listing posted on UNIGIG.",
         })
     return Response({"results": results})
+
+
+@api_view(["GET"])
+@permission_classes([AllowAny])
+def public_categories(_request):
+    return Response({"results": [{"id": c.pk, "name": c.name, "slug": c.slug} for c in Category.objects.filter(is_active=True)]})
 
 
 @api_view(["GET"])
@@ -355,6 +411,16 @@ def company_dashboard_page(request):
     return render(request, "dashboard/company_dashboard.html", {"company_profile": profile})
 
 
+@ensure_csrf_cookie
+def job_seeker_dashboard_page(request):
+    if not request.user.is_authenticated:
+        return redirect("/login.html")
+    profile = getattr(request.user, "profile", None)
+    if not profile or profile.role != "job_seeker":
+        return redirect("/")
+    return render(request, "dashboard/job_seeker_dashboard.html", {"profile": profile})
+
+
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def company_dashboard_status(request):
@@ -369,10 +435,1071 @@ def company_dashboard_status(request):
     })
 
 
+def _company_profile(request, require_approved=False):
+    profile = getattr(request.user, "profile", None)
+    if not profile or profile.role != "employer":
+        return None, Response({"detail": "A company account is required."}, status=status.HTTP_403_FORBIDDEN)
+    if require_approved and profile.verification_status != "approved":
+        return None, Response({"detail": "Admin approval is required before posting or inviting students."}, status=status.HTTP_403_FORBIDDEN)
+    return profile, None
+
+
+def _company_profile_payload(profile):
+    return {
+        "company_name": profile.company_name,
+        "company_address": profile.company_address,
+        "contact_person": profile.contact_person,
+        "phone": profile.phone,
+        "email": profile.user.email,
+        "business_type": profile.business_type,
+        "business_registration": profile.business_registration,
+        "website": profile.website,
+        "business_description": profile.business_description,
+        "verification_status": profile.verification_status,
+        "verification_note": profile.verification_note,
+        "is_public": profile.verification_status == "approved",
+    }
+
+
+def _skill_tokens(value):
+    return {token.lower() for token in re.findall(r"[\w+#.]+", value or "") if len(token) > 1}
+
+
+def _candidate_match(requirements, skills):
+    required = _skill_tokens(requirements)
+    candidate = _skill_tokens(skills)
+    matched = sorted(required & candidate)
+    return (round(100 * len(matched) / len(required)) if required else 0), matched
+
+
+def _company_gig_payload(gig):
+    return {
+        "id": gig.pk,
+        "title": gig.title,
+        "category_id": gig.category_id,
+        "category": gig.category.name,
+        "gig_type": gig.gig_type,
+        "work_mode": gig.work_mode,
+        "location": gig.location,
+        "timing": gig.timing,
+        "pay_amount": _format_money(gig.pay_amount),
+        "pay_basis": gig.pay_basis,
+        "description": gig.description,
+        "requirements": gig.requirements,
+        "status": gig.status,
+        "applicant_count": gig.applications.exclude(status="withdrawn").count(),
+        "created_at": timezone.localtime(gig.created_at).strftime("%d %b %Y"),
+    }
+
+
+def _application_payload(application, include_private=False):
+    user = application.applicant
+    profile = getattr(user, "profile", None)
+    skills = profile.skills if profile else ""
+    score, matched = _candidate_match(application.gig.requirements, skills)
+    try:
+        interview = application.interview
+        interview_data = {
+            "scheduled_at": timezone.localtime(interview.scheduled_at).isoformat(),
+            "instructions": interview.instructions,
+            "status": interview.status,
+            "applicant_response": interview.applicant_response,
+            "change_request": interview.change_request,
+        }
+    except Interview.DoesNotExist:
+        interview_data = None
+    try:
+        offer = application.offer
+        offer_data = {
+            "status": offer.status,
+            "pay_amount": _format_money(offer.pay_amount),
+            "pay_basis": offer.pay_basis,
+            "details": offer.details,
+        }
+    except JobOffer.DoesNotExist:
+        offer_data = None
+    try:
+        attendance = application.attendance
+        attendance_status = attendance.status
+        joined_at = timezone.localtime(attendance.joined_at).isoformat() if attendance.joined_at else None
+    except Attendance.DoesNotExist:
+        attendance_status = "not_created"
+        joined_at = None
+    first_name = user.first_name or user.username
+    data = {
+        "id": application.pk,
+        "gig_id": application.gig_id,
+        "gig_title": application.gig.title,
+        "applicant_name": f"{first_name} {user.last_name}".strip(),
+        "status": application.status,
+        "cover_note": application.cover_note,
+        "skills": skills,
+        "match_score": score,
+        "matched_skills": matched,
+        "education": profile.education if profile else "",
+        "college": profile.college if profile else "",
+        "course": profile.course if profile else "",
+        "qualifications": profile.qualifications if profile else "",
+        "experience": profile.experience if profile else "",
+        "has_resume": bool(profile and profile.resume),
+        "interview": interview_data,
+        "offer": offer_data,
+        "attendance_status": attendance_status,
+        "joined_at": joined_at,
+        "hours_worked": _format_money(application.hours_worked),
+        "completed_at": timezone.localtime(application.completed_at).isoformat() if application.completed_at else None,
+        "applied_at": timezone.localtime(application.applied_at).strftime("%d %b %Y, %I:%M %p"),
+    }
+    if include_private:
+        data["email"] = user.email
+        data["phone"] = profile.phone if profile else ""
+        data["resume_url"] = f"/api/company/applications/{application.pk}/resume/" if data["has_resume"] else ""
+    return data
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def company_dashboard_data(request):
+    profile, error = _company_profile(request)
+    if error:
+        return error
+    gigs = list(Gig.objects.filter(employer=request.user).select_related("category").order_by("-created_at"))
+    applications = list(
+        Application.objects.filter(gig__employer=request.user)
+        .select_related("gig", "gig__category", "applicant", "applicant__profile")
+        .prefetch_related("interview", "offer", "attendance")[:300]
+    )
+    attendance = [
+        _application_payload(app)
+        for app in applications
+        if Attendance.objects.filter(application=app).exists()
+    ]
+    return Response({
+        "profile": _company_profile_payload(profile),
+        "documents": [
+            {"id": doc.pk, "name": doc.original_name, "size": doc.file_size, "uploaded_at": timezone.localtime(doc.uploaded_at).strftime("%d %b %Y")}
+            for doc in profile.documents.all()
+        ],
+        "categories": [{"id": c.pk, "name": c.name} for c in Category.objects.filter(is_active=True)],
+        "jobs": [_company_gig_payload(gig) for gig in gigs],
+        "applications": [_application_payload(app, include_private=True) for app in applications],
+        "attendance": attendance,
+        "summary": {
+            "jobs": len(gigs),
+            "open_jobs": sum(1 for gig in gigs if gig.status == "open"),
+            "applications": sum(1 for app in applications if app.status != "withdrawn"),
+            "shortlisted": sum(1 for app in applications if app.status == "shortlisted"),
+            "hired": sum(1 for app in applications if app.status == "hired"),
+        },
+    })
+
+
+@api_view(["GET", "PATCH"])
+@permission_classes([IsAuthenticated])
+def company_profile(request):
+    profile, error = _company_profile(request)
+    if error:
+        return error
+    if request.method == "GET":
+        return Response(_company_profile_payload(profile))
+
+    allowed = {
+        "company_name", "company_address", "contact_person", "phone", "business_type",
+        "business_registration", "website", "business_description",
+    }
+    changes = {key: str(request.data.get(key, "")).strip() for key in allowed if key in request.data}
+    email = str(request.data.get("email", "")).strip().lower() if "email" in request.data else None
+    if not changes and email is None:
+        return Response({"detail": "Provide at least one profile field to update."}, status=status.HTTP_400_BAD_REQUEST)
+    if "company_name" in changes and not changes["company_name"]:
+        return Response({"detail": "Company name is required."}, status=status.HTTP_400_BAD_REQUEST)
+    if "company_address" in changes and not changes["company_address"]:
+        return Response({"detail": "Company address is required."}, status=status.HTTP_400_BAD_REQUEST)
+    if email is not None:
+        if not email or "@" not in email:
+            return Response({"detail": "A valid contact email is required."}, status=status.HTTP_400_BAD_REQUEST)
+        if User.objects.filter(email__iexact=email).exclude(pk=request.user.pk).exists():
+            return Response({"detail": "That email is already in use."}, status=status.HTTP_400_BAD_REQUEST)
+
+    identity_fields = {"company_name", "company_address", "business_type", "business_registration", "website", "business_description"}
+    identity_changed = any(getattr(profile, key) != value for key, value in changes.items() if key in identity_fields)
+    before = _company_profile_payload(profile)
+    for key, value in changes.items():
+        setattr(profile, key, value)
+    if identity_changed:
+        profile.verification_status = "pending"
+        profile.verification_note = "Company details changed and need administrator review."
+    profile.save()
+    if email is not None:
+        request.user.email = email
+        request.user.save(update_fields=["email"])
+    _log_action(request.user, "updated company profile", "company", profile.pk, profile.company_name, before=before, after=_company_profile_payload(profile))
+    return Response(_company_profile_payload(profile))
+
+
+@api_view(["POST", "DELETE"])
+@permission_classes([IsAuthenticated])
+def company_documents(request, document_id=None):
+    profile, error = _company_profile(request)
+    if error:
+        return error
+    if request.method == "DELETE":
+        try:
+            document = profile.documents.get(pk=document_id)
+        except VerificationDocument.DoesNotExist:
+            return Response({"detail": "Verification document not found."}, status=status.HTTP_404_NOT_FOUND)
+        document.file.delete(save=False)
+        document.delete()
+        profile.verification_status = "pending"
+        profile.verification_note = "Verification documents changed and need administrator review."
+        profile.save(update_fields=["verification_status", "verification_note"])
+        return Response({"detail": "Document deleted; company review is pending again."})
+
+    files = request.FILES.getlist("documents")
+    if not files:
+        return Response({"detail": "Choose at least one document."}, status=status.HTTP_400_BAD_REQUEST)
+    if profile.documents.count() + len(files) > MAX_COMPANY_DOCS:
+        return Response({"detail": f"A maximum of {MAX_COMPANY_DOCS} verification documents is allowed."}, status=status.HTTP_400_BAD_REQUEST)
+    for file in files:
+        if Path(file.name).suffix.lower() not in ALLOWED_DOC_EXTENSIONS:
+            return Response({"detail": f"Unsupported document type: {file.name}."}, status=status.HTTP_400_BAD_REQUEST)
+        if file.size > MAX_DOC_SIZE_BYTES:
+            return Response({"detail": f"{file.name} exceeds the 5 MB limit."}, status=status.HTTP_400_BAD_REQUEST)
+    for file in files:
+        ctype, _ = mimetypes.guess_type(file.name)
+        VerificationDocument.objects.create(
+            profile=profile,
+            original_name=Path(file.name).name[:255],
+            file=file,
+            content_type=file.content_type or ctype or "application/octet-stream",
+            file_size=file.size,
+        )
+    profile.document_label = "Company Verification Documents"
+    profile.document_ref = f"{profile.documents.count()} file(s) uploaded"
+    profile.verification_status = "pending"
+    profile.verification_note = "New verification documents were submitted for administrator review."
+    profile.save(update_fields=["document_label", "document_ref", "verification_status", "verification_note"])
+    return Response({"detail": "Documents uploaded for administrator review."}, status=status.HTTP_201_CREATED)
+
+
+def _job_input(data, existing=None):
+    values = {
+        "title": str(data.get("title", existing.title if existing else "")).strip(),
+        "description": str(data.get("description", existing.description if existing else "")).strip(),
+        "requirements": str(data.get("requirements", existing.requirements if existing else "")).strip(),
+        "location": str(data.get("location", existing.location if existing else "")).strip(),
+        "timing": str(data.get("timing", existing.timing if existing else "")).strip(),
+        "pay_basis": str(data.get("pay_basis", existing.pay_basis if existing else "per shift")).strip(),
+        "gig_type": str(data.get("gig_type", existing.gig_type if existing else "part_time")).strip(),
+        "work_mode": str(data.get("work_mode", existing.work_mode if existing else "on_site")).strip(),
+    }
+    try:
+        amount = Decimal(str(data.get("pay_amount", existing.pay_amount if existing else "0")))
+    except (InvalidOperation, TypeError):
+        return None, "Enter a valid salary or pay amount."
+    if not values["title"] or not values["description"] or not values["location"]:
+        return None, "Job title, description, and location are required."
+    if not amount.is_finite() or amount <= 0 or amount > Decimal("99999999.99"):
+        return None, "Pay amount must be greater than zero."
+    if values["gig_type"] not in dict(Gig.GIG_TYPE_CHOICES):
+        return None, "Choose a valid job type."
+    if values["work_mode"] not in dict(Gig.WORK_MODE_CHOICES):
+        return None, "Choose a valid work mode."
+    category_id = data.get("category_id", existing.category_id if existing else None)
+    try:
+        category = Category.objects.get(pk=category_id, is_active=True)
+    except (Category.DoesNotExist, TypeError, ValueError):
+        return None, "Choose an active job category."
+    values["pay_amount"] = amount
+    values["category"] = category
+    return values, None
+
+
+@api_view(["GET", "POST"])
+@permission_classes([IsAuthenticated])
+def company_jobs(request):
+    profile, error = _company_profile(request, require_approved=request.method == "POST")
+    if error:
+        return error
+    if request.method == "GET":
+        jobs = Gig.objects.filter(employer=request.user).select_related("category")
+        return Response({"results": [_company_gig_payload(gig) for gig in jobs]})
+    values, error_message = _job_input(request.data)
+    if error_message:
+        return Response({"detail": error_message}, status=status.HTTP_400_BAD_REQUEST)
+    gig = Gig.objects.create(employer=request.user, status="open", **values)
+    _log_action(request.user, "posted job vacancy", "gig", gig.pk, gig.title, after={"status": gig.status, "gig_type": gig.gig_type})
+    return Response(_company_gig_payload(gig), status=status.HTTP_201_CREATED)
+
+
+@api_view(["PATCH"])
+@permission_classes([IsAuthenticated])
+def company_job_detail(request, gig_id):
+    profile, error = _company_profile(request)
+    if error:
+        return error
+    try:
+        gig = Gig.objects.select_related("category").get(pk=gig_id, employer=request.user)
+    except Gig.DoesNotExist:
+        return Response({"detail": "Job vacancy not found."}, status=status.HTTP_404_NOT_FOUND)
+    action = request.data.get("action")
+    before = {"status": gig.status, "title": gig.title}
+    if action:
+        if action not in {"pause", "reopen", "close"}:
+            return Response({"detail": "Unsupported job action."}, status=status.HTTP_400_BAD_REQUEST)
+        if action == "pause" and gig.status != "open":
+            return Response({"detail": "Only open jobs can be paused."}, status=status.HTTP_400_BAD_REQUEST)
+        if action == "reopen" and gig.status not in {"paused", "closed"}:
+            return Response({"detail": "Only paused or closed jobs can be reopened."}, status=status.HTTP_400_BAD_REQUEST)
+        if action == "reopen" and profile.verification_status != "approved":
+            return Response({"detail": "Admin approval is required to reopen a job."}, status=status.HTTP_403_FORBIDDEN)
+        gig.status = {"pause": "paused", "reopen": "open", "close": "closed"}[action]
+        gig.save(update_fields=["status", "updated_at"])
+        _log_action(request.user, {"pause": "paused", "reopen": "reopened", "close": "closed"}[action] + " job vacancy", "gig", gig.pk, gig.title, before=before, after={"status": gig.status})
+        return Response(_company_gig_payload(gig))
+    values, error_message = _job_input(request.data, existing=gig)
+    if error_message:
+        return Response({"detail": error_message}, status=status.HTTP_400_BAD_REQUEST)
+    for field, value in values.items():
+        setattr(gig, field, value)
+    gig.save()
+    _log_action(request.user, "edited job vacancy", "gig", gig.pk, gig.title, before=before, after={"status": gig.status, "title": gig.title})
+    return Response(_company_gig_payload(gig))
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def company_job_matches(request, gig_id):
+    profile, error = _company_profile(request, require_approved=True)
+    if error:
+        return error
+    try:
+        gig = Gig.objects.get(pk=gig_id, employer=request.user)
+    except Gig.DoesNotExist:
+        return Response({"detail": "Job vacancy not found."}, status=status.HTTP_404_NOT_FOUND)
+    applied_ids = set(gig.applications.values_list("applicant_id", flat=True))
+    invited_ids = set(gig.invitations.values_list("applicant_id", flat=True))
+    candidates = User.objects.filter(is_active=True, profile__role="job_seeker").select_related("profile")
+    matches = []
+    for candidate in candidates:
+        if candidate.pk in applied_ids or candidate.pk in invited_ids:
+            continue
+        score, matched = _candidate_match(gig.requirements, candidate.profile.skills)
+        if score <= 0:
+            continue
+        matches.append({
+            "user_id": candidate.pk,
+            "name": f"{candidate.first_name or candidate.username} {candidate.last_name}".strip(),
+            "skills": candidate.profile.skills,
+            "match_score": score,
+            "matched_skills": matched,
+        })
+    matches.sort(key=lambda item: item["match_score"], reverse=True)
+    return Response({"results": matches[:50]})
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def company_job_invite(request, gig_id):
+    profile, error = _company_profile(request, require_approved=True)
+    if error:
+        return error
+    try:
+        gig = Gig.objects.get(pk=gig_id, employer=request.user, gig_type="urgent", status="open")
+    except Gig.DoesNotExist:
+        return Response({"detail": "An open emergency job posted by your company is required."}, status=status.HTTP_404_NOT_FOUND)
+    try:
+        candidate = User.objects.select_related("profile").get(pk=request.data.get("user_id"), profile__role="job_seeker", is_active=True)
+    except (User.DoesNotExist, TypeError, ValueError):
+        return Response({"detail": "Student account not found."}, status=status.HTTP_404_NOT_FOUND)
+    invitation, created = GigInvitation.objects.get_or_create(
+        gig=gig,
+        applicant=candidate,
+        defaults={"message": str(request.data.get("message", "")).strip()[:2000]},
+    )
+    if not created:
+        return Response({"detail": "This student was already invited."}, status=status.HTTP_409_CONFLICT)
+    _log_action(request.user, "invited student to emergency job", "gig", gig.pk, gig.title, after={"student": candidate.username})
+    return Response({"id": invitation.pk, "detail": "Invitation sent."}, status=status.HTTP_201_CREATED)
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def company_application_action(request, application_id):
+    profile, error = _company_profile(request)
+    if error:
+        return error
+    try:
+        application = Application.objects.select_related("gig", "applicant").get(pk=application_id, gig__employer=request.user)
+    except Application.DoesNotExist:
+        return Response({"detail": "Application not found."}, status=status.HTTP_404_NOT_FOUND)
+    action = str(request.data.get("action", "")).strip()
+    before = {"status": application.status}
+    if action == "shortlist":
+        if application.status not in {"submitted", "shortlisted"}:
+            return Response({"detail": "This application cannot be shortlisted in its current state."}, status=status.HTTP_400_BAD_REQUEST)
+        application.status = "shortlisted"
+    elif action == "reject":
+        if application.status in {"hired", "withdrawn", "rejected"}:
+            return Response({"detail": "This application cannot be rejected in its current state."}, status=status.HTTP_400_BAD_REQUEST)
+        application.status = "rejected"
+        application.employer_note = str(request.data.get("reason", "")).strip()[:2000]
+    elif action == "schedule_interview":
+        try:
+            scheduled_at = datetime.fromisoformat(str(request.data.get("scheduled_at", "")))
+        except (ValueError, TypeError):
+            return Response({"detail": "Enter a valid interview date and time."}, status=status.HTTP_400_BAD_REQUEST)
+        if timezone.is_naive(scheduled_at):
+            scheduled_at = timezone.make_aware(scheduled_at, timezone.get_current_timezone())
+        if scheduled_at <= timezone.now():
+            return Response({"detail": "Interview time must be in the future."}, status=status.HTTP_400_BAD_REQUEST)
+        if application.status in {"rejected", "withdrawn", "hired"}:
+            return Response({"detail": "This application cannot be scheduled for an interview."}, status=status.HTTP_400_BAD_REQUEST)
+        Interview.objects.update_or_create(
+            application=application,
+            defaults={"scheduled_at": scheduled_at, "instructions": str(request.data.get("instructions", "")).strip()[:4000], "status": "scheduled", "applicant_response": "pending", "change_request": ""},
+        )
+        application.status = "interview"
+    elif action == "select":
+        profile, error = _company_profile(request, require_approved=True)
+        if error:
+            return error
+        if application.status in {"rejected", "withdrawn", "hired"}:
+            return Response({"detail": "This application cannot receive an offer in its current state."}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            amount = Decimal(str(request.data.get("pay_amount", application.gig.pay_amount)))
+        except (InvalidOperation, TypeError):
+            return Response({"detail": "Enter a valid offer amount."}, status=status.HTTP_400_BAD_REQUEST)
+        if not amount.is_finite() or amount <= 0 or amount > Decimal("99999999.99"):
+            return Response({"detail": "Offer amount must be greater than zero."}, status=status.HTTP_400_BAD_REQUEST)
+        offer, _ = JobOffer.objects.update_or_create(
+            application=application,
+            defaults={
+                "pay_amount": amount,
+                "pay_basis": str(request.data.get("pay_basis", application.gig.pay_basis)).strip()[:40] or application.gig.pay_basis,
+                "details": str(request.data.get("details", "")).strip()[:5000],
+                "status": "pending",
+                "responded_at": None,
+            },
+        )
+        application.status = "offer_sent"
+    elif action == "complete":
+        if application.status != "hired":
+            return Response({"detail": "Only a hired student’s job can be marked complete."}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            hours = Decimal(str(request.data.get("hours_worked", "0")))
+        except (InvalidOperation, TypeError):
+            return Response({"detail": "Enter valid work hours."}, status=status.HTTP_400_BAD_REQUEST)
+        if hours <= 0 or hours > Decimal("9999.99"):
+            return Response({"detail": "Work hours must be greater than zero."}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            attendance = application.attendance
+        except Attendance.DoesNotExist:
+            return Response({"detail": "Confirm the student’s OTP check-in before completing the job."}, status=status.HTTP_400_BAD_REQUEST)
+        if attendance.status not in {"joined", "present"}:
+            return Response({"detail": "Confirm the student’s OTP check-in before completing the job."}, status=status.HTTP_400_BAD_REQUEST)
+        application.status = "completed"
+        application.hours_worked = hours
+        application.completed_at = timezone.now()
+    else:
+        return Response({"detail": "Unsupported application action."}, status=status.HTTP_400_BAD_REQUEST)
+    application.save()
+    _log_action(request.user, f"{action.replace('_', ' ')} application", "application", application.pk, application.gig.title, before=before, after={"status": application.status})
+    return Response(_application_payload(application, include_private=True))
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def company_application_resume(request, application_id):
+    profile, error = _company_profile(request)
+    if error:
+        return error
+    try:
+        application = Application.objects.select_related("gig", "applicant", "applicant__profile").get(pk=application_id, gig__employer=request.user)
+    except Application.DoesNotExist:
+        return Response({"detail": "Application not found."}, status=status.HTTP_404_NOT_FOUND)
+    seeker_profile = getattr(application.applicant, "profile", None)
+    if not seeker_profile or not seeker_profile.resume:
+        raise Http404("Resume is not available.")
+    file_path = Path(seeker_profile.resume.path).resolve()
+    private_root = Path(settings.PRIVATE_MEDIA_ROOT).resolve()
+    if private_root not in file_path.parents or not file_path.is_file():
+        raise Http404("Resume is not available.")
+    filename = Path(seeker_profile.resume.name).name.replace('"', "")
+    content_type = mimetypes.guess_type(filename)[0] or "application/octet-stream"
+    response = FileResponse(file_path.open("rb"), content_type=content_type)
+    response["Content-Disposition"] = f'inline; filename="{filename}"'
+    response["X-Content-Type-Options"] = "nosniff"
+    _log_action(request.user, "viewed applicant resume", "application", application.pk, application.gig.title)
+    return response
+
+
+@api_view(["GET", "POST"])
+@permission_classes([IsAuthenticated])
+def company_attendance(request):
+    profile, error = _company_profile(request)
+    if error:
+        return error
+    if request.method == "GET":
+        rows = Application.objects.filter(gig__employer=request.user, attendance__isnull=False).select_related("gig", "applicant", "attendance")
+        return Response({"results": [_application_payload(app) for app in rows]})
+    try:
+        application = Application.objects.select_related("gig").get(pk=request.data.get("application_id"), gig__employer=request.user, status="hired")
+    except (Application.DoesNotExist, TypeError, ValueError):
+        return Response({"detail": "A hired application from your company is required."}, status=status.HTTP_404_NOT_FOUND)
+    attendance_status = str(request.data.get("status", "")).strip()
+    if attendance_status not in {"present", "absent"}:
+        return Response({"detail": "Attendance status must be present or absent."}, status=status.HTTP_400_BAD_REQUEST)
+    attendance, _ = Attendance.objects.get_or_create(application=application, defaults={"status": "expected"})
+    if attendance_status == "present" and attendance.status not in {"joined", "present"}:
+        return Response({"detail": "The student must complete OTP check-in before being marked present."}, status=status.HTTP_400_BAD_REQUEST)
+    attendance.status = attendance_status
+    attendance.note = str(request.data.get("note", "")).strip()[:240]
+    attendance.save()
+    return Response(_application_payload(application))
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def company_generate_checkin_code(request, application_id):
+    profile, error = _company_profile(request, require_approved=True)
+    if error:
+        return error
+    try:
+        application = Application.objects.select_related("gig").get(pk=application_id, gig__employer=request.user, status="hired")
+    except Application.DoesNotExist:
+        return Response({"detail": "A hired application from your company is required."}, status=status.HTTP_404_NOT_FOUND)
+    attendance, _ = Attendance.objects.get_or_create(application=application, defaults={"status": "expected"})
+    if attendance.status in {"joined", "present"}:
+        return Response({"detail": "This student has already checked in."}, status=status.HTTP_409_CONFLICT)
+    code = f"{secrets.randbelow(1_000_000):06d}"
+    attendance.otp_hash = make_password(code)
+    attendance.otp_expires_at = timezone.now() + timedelta(minutes=10)
+    attendance.otp_attempts = 0
+    attendance.save(update_fields=["otp_hash", "otp_expires_at", "otp_attempts", "updated_at"])
+    return Response({"code": code, "expires_in_seconds": 600})
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def job_seeker_checkin(request, application_id):
+    profile = getattr(request.user, "profile", None)
+    if not profile or profile.role != "job_seeker":
+        return Response({"detail": "A job seeker account is required."}, status=status.HTTP_403_FORBIDDEN)
+    try:
+        with transaction.atomic():
+            application = Application.objects.get(pk=application_id, applicant=request.user, status="hired")
+            attendance, _ = Attendance.objects.select_for_update().get_or_create(application=application, defaults={"status": "expected"})
+            code = str(request.data.get("code", "")).strip()
+            if attendance.status in {"joined", "present"}:
+                return Response({"detail": "This student has already checked in."}, status=status.HTTP_409_CONFLICT)
+            if attendance.otp_attempts >= 5:
+                return Response({"detail": "Too many attempts. Generate a new check-in code."}, status=status.HTTP_429_TOO_MANY_REQUESTS)
+            if not attendance.otp_hash or not attendance.otp_expires_at or attendance.otp_expires_at <= timezone.now():
+                attendance.otp_hash = ""
+                attendance.otp_expires_at = None
+                attendance.save(update_fields=["otp_hash", "otp_expires_at", "updated_at"])
+                return Response({"detail": "Check-in code expired. Generate a new one."}, status=status.HTTP_400_BAD_REQUEST)
+            if not check_password(code, attendance.otp_hash):
+                attendance.otp_attempts += 1
+                attendance.save(update_fields=["otp_attempts", "updated_at"])
+                return Response({"detail": "Incorrect check-in code."}, status=status.HTTP_400_BAD_REQUEST)
+            attendance.status = "joined"
+            attendance.joined_at = timezone.now()
+            attendance.otp_hash = ""
+            attendance.otp_expires_at = None
+            attendance.save(update_fields=["status", "joined_at", "otp_hash", "otp_expires_at", "updated_at"])
+    except Application.DoesNotExist:
+        return Response({"detail": "A hired application is required."}, status=status.HTTP_404_NOT_FOUND)
+    return Response({"detail": "Your joining has been confirmed.", "attendance_status": "joined"})
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def company_report_student(request):
+    profile, error = _company_profile(request)
+    if error:
+        return error
+    try:
+        application = Application.objects.select_related("gig", "applicant").get(pk=request.data.get("application_id"), gig__employer=request.user)
+    except (Application.DoesNotExist, TypeError, ValueError):
+        return Response({"detail": "Applicant not found in your job posts."}, status=status.HTTP_404_NOT_FOUND)
+    reason = str(request.data.get("reason", "")).strip()
+    if len(reason) < 10:
+        return Response({"detail": "Please provide at least 10 characters describing the concern."}, status=status.HTTP_400_BAD_REQUEST)
+    report = Report.objects.create(
+        reporter_name=profile.company_name or request.user.username,
+        reported_by=request.user,
+        reported_user=application.applicant,
+        target_type="user",
+        target_label=application.applicant.username,
+        reason=reason,
+    )
+    _log_action(request.user, "reported student account", "report", report.pk, application.applicant.username, reason=reason)
+    return Response({"id": report.pk, "detail": "Account report sent to administrators."}, status=status.HTTP_201_CREATED)
+
+
+@api_view(["GET", "PATCH"])
+@permission_classes([IsAuthenticated])
+def job_seeker_profile(request):
+    profile = getattr(request.user, "profile", None)
+    if not profile or profile.role != "job_seeker":
+        return Response({"detail": "A job seeker account is required."}, status=status.HTTP_403_FORBIDDEN)
+    if request.method == "PATCH":
+        for field in ("phone", "skills", "college", "course", "education", "qualifications", "experience"):
+            if field in request.data:
+                setattr(profile, field, str(request.data.get(field, "")).strip())
+        if "first_name" in request.data:
+            request.user.first_name = str(request.data.get("first_name", "")).strip()[:30]
+        if "last_name" in request.data:
+            request.user.last_name = str(request.data.get("last_name", "")).strip()[:150]
+        resume = request.FILES.get("resume")
+        if resume:
+            if Path(resume.name).suffix.lower() not in {".pdf", ".doc", ".docx"} or resume.size > MAX_DOC_SIZE_BYTES:
+                return Response({"detail": "Resume must be a PDF or Word document up to 5 MB."}, status=status.HTTP_400_BAD_REQUEST)
+            profile.resume = resume
+        profile.save()
+        if "first_name" in request.data or "last_name" in request.data:
+            request.user.save(update_fields=["first_name", "last_name"])
+    return Response({
+        "name": f"{request.user.first_name} {request.user.last_name}".strip() or request.user.username,
+        "first_name": request.user.first_name,
+        "last_name": request.user.last_name,
+        "email": request.user.email,
+        "phone": profile.phone,
+        "skills": profile.skills,
+        "college": profile.college,
+        "course": profile.course,
+        "education": profile.education,
+        "qualifications": profile.qualifications,
+        "experience": profile.experience,
+        "has_resume": bool(profile.resume),
+    })
+
+
+@api_view(["GET", "POST", "DELETE"])
+@permission_classes([IsAuthenticated])
+def job_seeker_documents(request, document_id=None):
+    profile = getattr(request.user, "profile", None)
+    if not profile or profile.role != "job_seeker":
+        return Response({"detail": "A job seeker account is required."}, status=status.HTTP_403_FORBIDDEN)
+    if request.method == "GET":
+        return Response({"results": [
+            {"id": doc.pk, "name": doc.original_name, "size": doc.file_size, "uploaded_at": timezone.localtime(doc.uploaded_at).strftime("%d %b %Y")}
+            for doc in profile.student_documents.all()
+        ]})
+    if request.method == "DELETE":
+        try:
+            document = profile.student_documents.get(pk=document_id)
+        except StudentDocument.DoesNotExist:
+            return Response({"detail": "Document not found."}, status=status.HTTP_404_NOT_FOUND)
+        document.file.delete(save=False)
+        document.delete()
+        return Response({"detail": "Document deleted."})
+    files = request.FILES.getlist("documents")
+    if not files:
+        return Response({"detail": "Choose at least one document."}, status=status.HTTP_400_BAD_REQUEST)
+    if profile.student_documents.count() + len(files) > 10:
+        return Response({"detail": "A maximum of 10 supporting documents is allowed."}, status=status.HTTP_400_BAD_REQUEST)
+    allowed = {".pdf", ".doc", ".docx", ".jpg", ".jpeg", ".png"}
+    for file in files:
+        if Path(file.name).suffix.lower() not in allowed:
+            return Response({"detail": f"Unsupported document type: {file.name}."}, status=status.HTTP_400_BAD_REQUEST)
+        if file.size > MAX_DOC_SIZE_BYTES:
+            return Response({"detail": f"{file.name} exceeds the 5 MB limit."}, status=status.HTTP_400_BAD_REQUEST)
+    for file in files:
+        ctype, _ = mimetypes.guess_type(file.name)
+        StudentDocument.objects.create(profile=profile, original_name=Path(file.name).name[:255], file=file, content_type=file.content_type or ctype or "application/octet-stream", file_size=file.size)
+    return Response({"detail": "Documents uploaded."}, status=status.HTTP_201_CREATED)
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def job_seeker_resume_suggestions(request):
+    profile = getattr(request.user, "profile", None)
+    if not profile or profile.role != "job_seeker":
+        return Response({"detail": "A job seeker account is required."}, status=status.HTTP_403_FORBIDDEN)
+    gig_id = request.GET.get("gig_id")
+    gig = None
+    if gig_id:
+        try:
+            gig = Gig.objects.get(pk=gig_id, status="open", employer__profile__verification_status="approved")
+        except Gig.DoesNotExist:
+            return Response({"detail": "Job vacancy not found or no longer open."}, status=status.HTTP_404_NOT_FOUND)
+    suggestions = []
+    if not profile.resume:
+        suggestions.append("Upload a current résumé so employers can review your experience.")
+    if not profile.skills.strip():
+        suggestions.append("Add your skills to your profile. Employers use them for candidate matching.")
+    if not profile.education.strip() and not profile.qualifications.strip():
+        suggestions.append("Add your education or qualifications to complete your profile.")
+    if not profile.experience.strip():
+        suggestions.append("Add relevant experience, projects, volunteering, or campus work if you have it.")
+    matched = []
+    missing = []
+    if gig:
+        _, matched = _candidate_match(gig.requirements, profile.skills)
+        missing = sorted(_skill_tokens(gig.requirements) - _skill_tokens(profile.skills))
+        if missing:
+            suggestions.append("If accurate, include evidence for these job requirements: " + ", ".join(missing[:12]) + ".")
+        else:
+            suggestions.append("Your listed skills cover the job requirements. Add a short example of where you used them.")
+    if not suggestions:
+        suggestions.append("Your profile has the main résumé sections. Tailor the summary and examples to each job before applying.")
+    ai_suggestions = None
+    ai_error = None
+    groq_api_key = os.environ.get("GROQ_API_KEY", "").strip()
+    if groq_api_key:
+        profile_context = {
+            "education": profile.education[:4000],
+            "qualifications": profile.qualifications[:4000],
+            "skills": profile.skills[:4000],
+            "experience": profile.experience[:6000],
+        }
+        job_context = None
+        if gig:
+            job_context = {
+                "title": gig.title[:250],
+                "description": gig.description[:6000],
+                "requirements": gig.requirements[:4000],
+                "category": gig.category.name if gig.category_id else "",
+            }
+        prompt = (
+            "Give practical résumé improvement suggestions for a job seeker. "
+            "Use only supplied facts; never invent experience, qualifications, or skills. "
+            'Return JSON with this shape: {"suggestions":["..."]}. Include 3 to 6 concise actionable suggestions. '
+            "If a job is supplied, tailor suggestions to it and identify evidence the user should add only if true. "
+            "Do not make hiring decisions or infer sensitive traits.\n\n"
+            f"Profile: {json.dumps(profile_context, ensure_ascii=False)}\n"
+            f"Job: {json.dumps(job_context, ensure_ascii=False)}"
+        )
+        payload = json.dumps({
+            "model": os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b"),
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": 0.25,
+            "max_completion_tokens": 500,
+            "response_format": {"type": "json_object"},
+        }).encode("utf-8")
+        groq_request = urllib.request.Request(
+            "https://api.groq.com/openai/v1/chat/completions",
+            data=payload,
+            headers={"Authorization": f"Bearer {groq_api_key}", "Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(groq_request, timeout=20) as response:
+                completion = json.loads(response.read(128_000).decode("utf-8"))
+            content = completion["choices"][0]["message"]["content"]
+            parsed = json.loads(content)
+            candidate_suggestions = parsed.get("suggestions", []) if isinstance(parsed, dict) else parsed
+            if isinstance(candidate_suggestions, list):
+                ai_suggestions = [str(item).strip()[:500] for item in candidate_suggestions if str(item).strip()][:6]
+            if not ai_suggestions:
+                ai_error = "Groq returned no usable suggestions. Showing profile-based suggestions instead."
+        except (urllib.error.URLError, TimeoutError, ValueError, KeyError, IndexError, TypeError):
+            ai_error = "AI suggestions are temporarily unavailable. Showing profile-based suggestions instead."
+    return Response({
+        "source": "Groq AI suggestions based on profile fields and job requirements; uploaded résumé contents are not sent or parsed." if ai_suggestions else "Profile-based suggestions; uploaded résumé contents are not sent or parsed.",
+        "job_title": gig.title if gig else "",
+        "match_score": _candidate_match(gig.requirements, profile.skills)[0] if gig else None,
+        "matched_skills": matched,
+        "missing_requirements": missing,
+        "suggestions": ai_suggestions or suggestions,
+        "ai_error": ai_error,
+    })
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def public_apply_to_gig(request, gig_id):
+    profile = getattr(request.user, "profile", None)
+    if not profile or profile.role != "job_seeker":
+        return Response({"detail": "A job seeker account is required to apply."}, status=status.HTTP_403_FORBIDDEN)
+    try:
+        gig = Gig.objects.select_related("employer__profile").get(
+            pk=gig_id,
+            status="open",
+            employer__profile__role="employer",
+            employer__profile__verification_status="approved",
+        )
+    except Gig.DoesNotExist:
+        return Response({"detail": "This job is not open for applications."}, status=status.HTTP_404_NOT_FOUND)
+    if gig.employer_id == request.user.pk:
+        return Response({"detail": "You cannot apply to your own job."}, status=status.HTTP_400_BAD_REQUEST)
+    application, created = Application.objects.get_or_create(
+        gig=gig,
+        applicant=request.user,
+        defaults={"cover_note": str(request.data.get("cover_note", "")).strip()[:5000]},
+    )
+    if not created:
+        return Response({"detail": "You already applied to this job."}, status=status.HTTP_409_CONFLICT)
+    GigInvitation.objects.filter(gig=gig, applicant=request.user, status="sent").update(status="applied")
+    return Response({"id": application.pk, "status": application.status}, status=status.HTTP_201_CREATED)
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def job_seeker_applications(request):
+    profile = getattr(request.user, "profile", None)
+    if not profile or profile.role != "job_seeker":
+        return Response({"detail": "A job seeker account is required."}, status=status.HTTP_403_FORBIDDEN)
+    results = []
+    for application in Application.objects.filter(applicant=request.user).select_related("gig", "gig__employer", "gig__employer__profile").prefetch_related("interview", "offer"):
+        payload = {
+            "id": application.pk,
+            "job_title": application.gig.title,
+            "company_name": application.gig.employer.profile.company_name,
+            "status": application.status,
+            "applied_at": timezone.localtime(application.applied_at).strftime("%d %b %Y"),
+        }
+        try:
+            attendance = application.attendance
+            payload["attendance_status"] = attendance.status
+            payload["joined_at"] = timezone.localtime(attendance.joined_at).isoformat() if attendance.joined_at else None
+        except Attendance.DoesNotExist:
+            payload["attendance_status"] = "not_created"
+            payload["joined_at"] = None
+        try:
+            interview = application.interview
+            payload["interview"] = {"scheduled_at": timezone.localtime(interview.scheduled_at).isoformat(), "instructions": interview.instructions, "status": interview.status, "applicant_response": interview.applicant_response, "change_request": interview.change_request}
+        except Interview.DoesNotExist:
+            payload["interview"] = None
+        try:
+            offer = application.offer
+            payload["offer"] = {"status": offer.status, "pay_amount": _format_money(offer.pay_amount), "pay_basis": offer.pay_basis, "details": offer.details}
+        except JobOffer.DoesNotExist:
+            payload["offer"] = None
+        payload["hours_worked"] = _format_money(application.hours_worked)
+        payload["completed_at"] = timezone.localtime(application.completed_at).isoformat() if application.completed_at else None
+        try:
+            review = application.review
+            payload["review"] = {"rating": review.rating, "comment": review.comment}
+        except Review.DoesNotExist:
+            payload["review"] = None
+        results.append(payload)
+    return Response({"results": results})
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def job_seeker_interview_response(request, application_id):
+    profile = getattr(request.user, "profile", None)
+    if not profile or profile.role != "job_seeker":
+        return Response({"detail": "A job seeker account is required."}, status=status.HTTP_403_FORBIDDEN)
+    action = str(request.data.get("action", "")).strip()
+    if action not in {"accept", "request_change"}:
+        return Response({"detail": "Choose accept or request a change."}, status=status.HTTP_400_BAD_REQUEST)
+    try:
+        application = Application.objects.get(pk=application_id, applicant=request.user)
+        interview = application.interview
+    except Application.DoesNotExist:
+        return Response({"detail": "Application not found."}, status=status.HTTP_404_NOT_FOUND)
+    except Interview.DoesNotExist:
+        return Response({"detail": "No interview is scheduled."}, status=status.HTTP_404_NOT_FOUND)
+    if interview.status != "scheduled":
+        return Response({"detail": "This interview is no longer scheduled."}, status=status.HTTP_409_CONFLICT)
+    if action == "request_change":
+        reason = str(request.data.get("change_request", "")).strip()
+        if len(reason) < 5:
+            return Response({"detail": "Explain briefly what interview time change you need."}, status=status.HTTP_400_BAD_REQUEST)
+        interview.applicant_response = "change_requested"
+        interview.change_request = reason[:2000]
+    else:
+        interview.applicant_response = "accepted"
+        interview.change_request = ""
+    interview.save(update_fields=["applicant_response", "change_request", "updated_at"])
+    return Response({"applicant_response": interview.applicant_response, "change_request": interview.change_request})
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def job_seeker_work_passport(request):
+    profile = getattr(request.user, "profile", None)
+    if not profile or profile.role != "job_seeker":
+        return Response({"detail": "A job seeker account is required."}, status=status.HTTP_403_FORBIDDEN)
+    applications = Application.objects.filter(applicant=request.user, status="completed").select_related("gig", "gig__employer", "gig__employer__profile").prefetch_related("review")
+    entries = []
+    for application in applications:
+        try:
+            review = application.review
+            feedback = {"rating": review.rating, "comment": review.comment}
+        except Review.DoesNotExist:
+            feedback = None
+        entries.append({
+            "application_id": application.pk,
+            "job_title": application.gig.title,
+            "company_name": application.gig.employer.profile.company_name or application.gig.employer.username,
+            "completed_at": timezone.localtime(application.completed_at).strftime("%d %b %Y") if application.completed_at else "",
+            "hours_worked": _format_money(application.hours_worked),
+            "skills": application.gig.requirements,
+            "verified_joining": application.attendance.status in {"joined", "present"},
+            "feedback": feedback,
+        })
+    total_hours = sum((Decimal(entry["hours_worked"]) for entry in entries), Decimal("0"))
+    return Response({"results": entries, "total_completed": len(entries), "total_hours": _format_money(total_hours)})
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def job_seeker_review_company(request, application_id):
+    profile = getattr(request.user, "profile", None)
+    if not profile or profile.role != "job_seeker":
+        return Response({"detail": "A job seeker account is required."}, status=status.HTTP_403_FORBIDDEN)
+    try:
+        application = Application.objects.select_related("gig", "gig__employer", "gig__employer__profile").get(pk=application_id, applicant=request.user, status="completed")
+    except Application.DoesNotExist:
+        return Response({"detail": "Only a completed job can be reviewed."}, status=status.HTTP_404_NOT_FOUND)
+    try:
+        rating = int(request.data.get("rating", 0))
+    except (TypeError, ValueError):
+        return Response({"detail": "Rating must be between 1 and 5."}, status=status.HTTP_400_BAD_REQUEST)
+    comment = str(request.data.get("comment", "")).strip()
+    if rating not in range(1, 6) or len(comment) < 10:
+        return Response({"detail": "Choose a rating from 1 to 5 and write at least 10 characters."}, status=status.HTTP_400_BAD_REQUEST)
+    if Review.objects.filter(application=application).exists():
+        return Response({"detail": "Feedback has already been submitted for this job."}, status=status.HTTP_409_CONFLICT)
+    company_name = application.gig.employer.profile.company_name or application.gig.employer.username
+    review = Review.objects.create(
+        reviewer_name=f"{request.user.first_name} {request.user.last_name}".strip() or request.user.username,
+        target_label=company_name,
+        gig=application.gig,
+        application=application,
+        reviewer=request.user,
+        target_user=application.gig.employer,
+        rating=rating,
+        comment=comment,
+        status="visible",
+    )
+    return Response({"id": review.pk, "detail": "Company feedback submitted."}, status=status.HTTP_201_CREATED)
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def job_seeker_report(request):
+    profile = getattr(request.user, "profile", None)
+    if not profile or profile.role != "job_seeker":
+        return Response({"detail": "A job seeker account is required."}, status=status.HTTP_403_FORBIDDEN)
+    reason = str(request.data.get("reason", "")).strip()
+    if len(reason) < 10:
+        return Response({"detail": "Please describe the concern in at least 10 characters."}, status=status.HTTP_400_BAD_REQUEST)
+    gig_id = request.data.get("gig_id")
+    company_id = request.data.get("company_id")
+    gig = None
+    company = None
+    if gig_id:
+        try:
+            gig = Gig.objects.select_related("employer", "employer__profile").get(pk=gig_id)
+            company = gig.employer
+        except (Gig.DoesNotExist, TypeError, ValueError):
+            return Response({"detail": "Job vacancy not found."}, status=status.HTTP_404_NOT_FOUND)
+        target_type = "gig"
+        target_label = gig.title
+    elif company_id:
+        try:
+            company = User.objects.select_related("profile").get(pk=company_id, profile__role="employer")
+        except (User.DoesNotExist, TypeError, ValueError):
+            return Response({"detail": "Company not found."}, status=status.HTTP_404_NOT_FOUND)
+        target_type = "user"
+        target_label = company.profile.company_name or company.username
+    else:
+        return Response({"detail": "Choose a job or company to report."}, status=status.HTTP_400_BAD_REQUEST)
+    report = Report.objects.create(
+        reporter_name=f"{request.user.first_name} {request.user.last_name}".strip() or request.user.username,
+        reported_by=request.user,
+        reported_user=company,
+        target_type=target_type,
+        target_label=target_label,
+        gig=gig,
+        reason=reason,
+    )
+    return Response({"id": report.pk, "detail": "Report sent to administrators."}, status=status.HTTP_201_CREATED)
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def job_seeker_invitations(request):
+    profile = getattr(request.user, "profile", None)
+    if not profile or profile.role != "job_seeker":
+        return Response({"detail": "A job seeker account is required."}, status=status.HTTP_403_FORBIDDEN)
+    invitations = GigInvitation.objects.filter(applicant=request.user).select_related("gig", "gig__employer", "gig__employer__profile")
+    return Response({"results": [
+        {
+            "id": invite.pk,
+            "gig_id": invite.gig_id,
+            "title": invite.gig.title,
+            "company_name": invite.gig.employer.profile.company_name,
+            "location": invite.gig.location,
+            "pay_amount": _format_money(invite.gig.pay_amount),
+            "pay_basis": invite.gig.pay_basis,
+            "message": invite.message,
+            "status": invite.status,
+            "created_at": timezone.localtime(invite.created_at).strftime("%d %b %Y"),
+        }
+        for invite in invitations
+    ]})
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def job_seeker_invitation_action(request, invitation_id):
+    profile = getattr(request.user, "profile", None)
+    if not profile or profile.role != "job_seeker":
+        return Response({"detail": "A job seeker account is required."}, status=status.HTTP_403_FORBIDDEN)
+    try:
+        invitation = GigInvitation.objects.select_related("gig", "gig__employer__profile").get(pk=invitation_id, applicant=request.user)
+    except GigInvitation.DoesNotExist:
+        return Response({"detail": "Invitation not found."}, status=status.HTTP_404_NOT_FOUND)
+    action = str(request.data.get("action", "")).strip()
+    if invitation.status != "sent":
+        return Response({"detail": "This invitation has already been answered."}, status=status.HTTP_409_CONFLICT)
+    if action == "decline":
+        invitation.status = "declined"
+        invitation.save(update_fields=["status"])
+        return Response({"status": invitation.status})
+    if action != "apply":
+        return Response({"detail": "Choose apply or decline."}, status=status.HTTP_400_BAD_REQUEST)
+    if invitation.gig.status != "open" or invitation.gig.employer.profile.verification_status != "approved":
+        return Response({"detail": "This emergency job is no longer accepting applications."}, status=status.HTTP_400_BAD_REQUEST)
+    application, _ = Application.objects.get_or_create(gig=invitation.gig, applicant=request.user)
+    invitation.status = "applied"
+    invitation.save(update_fields=["status"])
+    return Response({"application_id": application.pk, "status": invitation.status}, status=status.HTTP_201_CREATED)
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def job_seeker_offer_response(request, application_id):
+    profile = getattr(request.user, "profile", None)
+    if not profile or profile.role != "job_seeker":
+        return Response({"detail": "A job seeker account is required."}, status=status.HTTP_403_FORBIDDEN)
+    action = str(request.data.get("action", "")).strip()
+    if action not in {"accept", "decline"}:
+        return Response({"detail": "Choose accept or decline."}, status=status.HTTP_400_BAD_REQUEST)
+    try:
+        with transaction.atomic():
+            application = Application.objects.select_for_update().get(pk=application_id, applicant=request.user)
+            offer = JobOffer.objects.select_for_update().get(application=application)
+            if offer.status != "pending":
+                return Response({"detail": "This offer has already been answered."}, status=status.HTTP_409_CONFLICT)
+            offer.status = "accepted" if action == "accept" else "declined"
+            offer.responded_at = timezone.now()
+            offer.save(update_fields=["status", "responded_at"])
+            application.status = "hired" if action == "accept" else "rejected"
+            application.save(update_fields=["status", "updated_at"])
+            if action == "accept":
+                Attendance.objects.get_or_create(application=application, defaults={"status": "expected"})
+    except Application.DoesNotExist:
+        return Response({"detail": "Application not found."}, status=status.HTTP_404_NOT_FOUND)
+    except JobOffer.DoesNotExist:
+        return Response({"detail": "Offer not found."}, status=status.HTTP_404_NOT_FOUND)
+    return Response({"application_status": application.status, "offer_status": offer.status})
+
+
 @require_POST
 def admin_logout_action(request):
     if request.user.is_authenticated:
-        _log_action(request.user, "signed out of admin console", "session", request.user.pk, request.user.username)
+        workspace = "admin console" if request.user.is_staff else "account workspace"
+        _log_action(request.user, f"signed out of {workspace}", "session", request.user.pk, request.user.username)
         _log_security("logout", "low", request.user.username, "Administrator signed out.", request=request)
     logout(request)
     return redirect("/login.html")
@@ -798,6 +1925,8 @@ def reports_list(request):
             {
                 "id": r.pk,
                 "reporter_name": r.reporter_name,
+                "reported_user": r.reported_user.username if r.reported_user else "",
+                "reported_by": r.reported_by.username if r.reported_by else "",
                 "target_type": r.get_target_type_display(),
                 "target_label": r.target_label,
                 "reason": r.reason,

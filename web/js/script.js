@@ -150,6 +150,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const modalPay = document.getElementById("modalPay");
   const modalTiming = document.getElementById("modalTiming");
   const modalDescription = document.getElementById("modalDescription");
+  const applyToJob = document.getElementById("applyToJob");
+  const loginToApply = document.getElementById("loginToApply");
+  const applicationMessage = document.getElementById("applicationMessage");
+  let currentGigId = null;
   let lastFocusedTrigger = null;
 
   // Escape helper for safe HTML insertion
@@ -392,6 +396,18 @@ document.addEventListener("DOMContentLoaded", () => {
     if (modalPay) modalPay.textContent = item.salary;
     if (modalTiming) modalTiming.textContent = item.timing;
     if (modalDescription) modalDescription.textContent = item.description;
+    currentGigId = item.id.startsWith("db-") ? item.id.slice(3) : null;
+    if (applyToJob) {
+      applyToJob.hidden = !currentGigId;
+      applyToJob.disabled = false;
+      applyToJob.textContent = "Apply now";
+    }
+    if (loginToApply) loginToApply.hidden = Boolean(currentGigId);
+    if (applicationMessage) {
+      applicationMessage.textContent = currentGigId
+        ? "Apply with your job seeker account. Keep your profile and résumé updated for employers."
+        : "This is a sample listing preview. Live applications are available on published jobs.";
+    }
 
     detailModal.hidden = false;
     if (closeDetailModal) closeDetailModal.focus();
@@ -415,6 +431,37 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (closeDetailModal) closeDetailModal.addEventListener("click", closeModal);
   if (dismissDetailModal) dismissDetailModal.addEventListener("click", closeModal);
+  if (applyToJob) {
+    applyToJob.addEventListener("click", async () => {
+      if (!currentGigId) return;
+      applyToJob.disabled = true;
+      applyToJob.textContent = "Applying…";
+      try {
+        await fetch("/api/auth/csrf/", { credentials: "include" });
+        const token = document.cookie.match(/(?:^|; )csrftoken=([^;]*)/);
+        const response = await fetch(`/api/public/gigs/${currentGigId}/apply/`, {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json", "X-CSRFToken": token ? decodeURIComponent(token[1]) : "" },
+          body: JSON.stringify({}),
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          if ([401, 403].includes(response.status) && loginToApply) loginToApply.hidden = false;
+          throw new Error(data.detail || "Sign in with a job seeker account before applying.");
+        }
+        applyToJob.textContent = "Application sent";
+        if (applicationMessage) applicationMessage.textContent = "Your application was sent. You can follow it from your job seeker dashboard.";
+      } catch (error) {
+        applyToJob.disabled = false;
+        applyToJob.textContent = "Apply now";
+        if (applicationMessage) applicationMessage.textContent = error.message || "Sign in with a job seeker account before applying.";
+        if (/sign in|job seeker account/i.test(applicationMessage?.textContent || "")) {
+          if (loginToApply) loginToApply.hidden = false;
+        }
+      }
+    });
+  }
   if (detailModal) {
     detailModal.addEventListener("click", (event) => {
       if (event.target === detailModal) closeModal();

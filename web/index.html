@@ -588,13 +588,14 @@
 
       <p id="modalDescription" class="modal-description"></p>
 
-      <div class="modal-demo-note">
-        <strong>Demo listing preview:</strong> Live applications require backend API integration. Sign up or log in to prepare your account.
+      <div class="modal-demo-note" id="applicationMessage">
+        Sign in with a job seeker account to apply for this vacancy.
       </div>
 
       <div class="modal-actions">
         <button type="button" id="dismissDetailModal" class="btn-secondary">Close</button>
-        <a href="login.html" class="btn-primary">Continue to Login</a>
+        <a href="login.html" id="loginToApply" class="btn-secondary">Sign in</a>
+        <button type="button" id="applyToJob" class="btn-primary" hidden>Apply now</button>
       </div>
     </div>
   </div>

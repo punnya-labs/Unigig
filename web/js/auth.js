@@ -455,11 +455,11 @@ document.addEventListener("DOMContentLoaded", () => {
           throw new Error(data.detail || "Unable to create account. Please check your details.");
         }
         showStatus(
-          data.message || "Account created! Queued for admin verification. Redirecting to login...",
+          data.message || "Account created successfully. Redirecting...",
           "success"
         );
         window.setTimeout(() => {
-          window.location.href = "/login.html";
+          window.location.href = data.redirect || "/login.html";
         }, 1200);
       } catch (err) {
         showStatus(err.message || "Unable to connect to registration server.", "error");

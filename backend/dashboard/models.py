@@ -1,8 +1,17 @@
 from django.conf import settings
 from django.core.files.storage import FileSystemStorage
 from django.db import models
+from django.utils.deconstruct import deconstructible
 
-private_media_storage = FileSystemStorage(location=settings.PRIVATE_MEDIA_ROOT)
+
+@deconstructible
+class PrivateMediaStorage(FileSystemStorage):
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault("location", settings.PRIVATE_MEDIA_ROOT)
+        super().__init__(*args, **kwargs)
+
+
+private_media_storage = PrivateMediaStorage()
 
 
 class UserProfile(models.Model):
@@ -35,6 +44,18 @@ class UserProfile(models.Model):
     employer_type = models.CharField(max_length=20, choices=EMPLOYER_TYPE_CHOICES, blank=True)
     company_name = models.CharField(max_length=160, blank=True)
     company_address = models.TextField(blank=True)
+    contact_person = models.CharField(max_length=160, blank=True)
+    business_type = models.CharField(max_length=120, blank=True)
+    business_registration = models.CharField(max_length=160, blank=True)
+    website = models.URLField(max_length=240, blank=True)
+    business_description = models.TextField(blank=True)
+    skills = models.TextField(blank=True)
+    college = models.CharField(max_length=180, blank=True)
+    course = models.CharField(max_length=180, blank=True)
+    education = models.TextField(blank=True)
+    qualifications = models.TextField(blank=True)
+    experience = models.TextField(blank=True)
+    resume = models.FileField(storage=private_media_storage, upload_to="resumes/", blank=True)
     document_label = models.CharField(max_length=120, blank=True)
     document_ref = models.CharField(max_length=180, blank=True)
     verification_status = models.CharField(
@@ -73,6 +94,18 @@ class VerificationDocument(models.Model):
 
     def __str__(self):
         return f"{self.original_name} ({self.profile.user.username})"
+
+
+class StudentDocument(models.Model):
+    profile = models.ForeignKey(UserProfile, on_delete=models.CASCADE, related_name="student_documents")
+    original_name = models.CharField(max_length=255)
+    file = models.FileField(storage=private_media_storage, upload_to="student_documents/")
+    content_type = models.CharField(max_length=120, blank=True)
+    file_size = models.PositiveIntegerField(default=0)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-uploaded_at"]
 
 
 class Category(models.Model):
@@ -129,6 +162,7 @@ class Gig(models.Model):
     pay_basis = models.CharField(max_length=40, default="per shift")
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="open")
     description = models.TextField(blank=True)
+    requirements = models.TextField(blank=True)
     is_flagged = models.BooleanField(default=False)
     moderation_reason = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -139,6 +173,87 @@ class Gig(models.Model):
 
     def __str__(self):
         return f"{self.title} ({self.get_status_display()})"
+
+
+class Application(models.Model):
+    STATUS_CHOICES = [
+        ("submitted", "Submitted"),
+        ("shortlisted", "Shortlisted"),
+        ("rejected", "Rejected"),
+        ("interview", "Interview Scheduled"),
+        ("offer_sent", "Offer Sent"),
+        ("hired", "Hired"),
+        ("completed", "Completed"),
+        ("withdrawn", "Withdrawn"),
+    ]
+
+    gig = models.ForeignKey(Gig, on_delete=models.CASCADE, related_name="applications")
+    applicant = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="gig_applications")
+    cover_note = models.TextField(blank=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="submitted")
+    employer_note = models.TextField(blank=True)
+    hours_worked = models.DecimalField(max_digits=6, decimal_places=2, default=0)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    applied_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-applied_at"]
+        constraints = [models.UniqueConstraint(fields=["gig", "applicant"], name="unique_gig_application")]
+
+    def __str__(self):
+        return f"{self.applicant.username} -> {self.gig.title} ({self.status})"
+
+
+class Interview(models.Model):
+    STATUS_CHOICES = [("scheduled", "Scheduled"), ("completed", "Completed"), ("cancelled", "Cancelled")]
+    RESPONSE_CHOICES = [("pending", "Pending"), ("accepted", "Accepted"), ("change_requested", "Change Requested")]
+    application = models.OneToOneField(Application, on_delete=models.CASCADE, related_name="interview")
+    scheduled_at = models.DateTimeField()
+    instructions = models.TextField(blank=True)
+    status = models.CharField(max_length=16, choices=STATUS_CHOICES, default="scheduled")
+    applicant_response = models.CharField(max_length=20, choices=RESPONSE_CHOICES, default="pending")
+    change_request = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["scheduled_at"]
+
+
+class JobOffer(models.Model):
+    STATUS_CHOICES = [("pending", "Pending"), ("accepted", "Accepted"), ("declined", "Declined")]
+    application = models.OneToOneField(Application, on_delete=models.CASCADE, related_name="offer")
+    pay_amount = models.DecimalField(max_digits=10, decimal_places=2)
+    pay_basis = models.CharField(max_length=40, default="per shift")
+    details = models.TextField(blank=True)
+    status = models.CharField(max_length=16, choices=STATUS_CHOICES, default="pending")
+    created_at = models.DateTimeField(auto_now_add=True)
+    responded_at = models.DateTimeField(null=True, blank=True)
+
+
+class GigInvitation(models.Model):
+    STATUS_CHOICES = [("sent", "Sent"), ("applied", "Applied"), ("declined", "Declined")]
+    gig = models.ForeignKey(Gig, on_delete=models.CASCADE, related_name="invitations")
+    applicant = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="gig_invitations")
+    message = models.TextField(blank=True)
+    status = models.CharField(max_length=16, choices=STATUS_CHOICES, default="sent")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["gig", "applicant"], name="unique_gig_invitation")]
+
+
+class Attendance(models.Model):
+    STATUS_CHOICES = [("expected", "Expected"), ("joined", "Joined"), ("present", "Present"), ("absent", "Absent")]
+    application = models.OneToOneField(Application, on_delete=models.CASCADE, related_name="attendance")
+    status = models.CharField(max_length=16, choices=STATUS_CHOICES, default="expected")
+    otp_hash = models.CharField(max_length=256, blank=True)
+    otp_expires_at = models.DateTimeField(null=True, blank=True)
+    otp_attempts = models.PositiveSmallIntegerField(default=0)
+    joined_at = models.DateTimeField(null=True, blank=True)
+    note = models.CharField(max_length=240, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
 
 
 class Report(models.Model):
@@ -159,6 +274,12 @@ class Report(models.Model):
     target_label = models.CharField(max_length=180)
     gig = models.ForeignKey(
         Gig, on_delete=models.SET_NULL, null=True, blank=True, related_name="reports"
+    )
+    reported_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="reports_received"
+    )
+    reported_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="reports_submitted"
     )
     reason = models.TextField()
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="open")
@@ -245,6 +366,15 @@ class Review(models.Model):
     target_label = models.CharField(max_length=180)
     gig = models.ForeignKey(
         Gig, on_delete=models.SET_NULL, null=True, blank=True, related_name="reviews"
+    )
+    application = models.OneToOneField(
+        Application, on_delete=models.SET_NULL, null=True, blank=True, related_name="review"
+    )
+    reviewer = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="reviews_written"
+    )
+    target_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="reviews_received"
     )
     rating = models.PositiveSmallIntegerField(default=5)
     comment = models.TextField()
