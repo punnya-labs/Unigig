@@ -10,8 +10,10 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from django.conf import settings
-from django.contrib.auth import authenticate, get_user_model, login, logout
+from django.contrib.auth import authenticate, get_user_model, login, logout, update_session_auth_hash
 from django.contrib.auth.hashers import check_password, make_password
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
 from django.db.models import Count, Q, Sum
 from django.http import FileResponse, Http404
@@ -38,6 +40,7 @@ from .models import (
     JobOffer,
     Report,
     Review,
+    SavedJob,
     SecurityEvent,
     StudentDocument,
     Transaction,
@@ -358,6 +361,7 @@ def public_gigs(_request):
             "work_mode": g.work_mode,
             "timing": g.timing or "Flexible schedule",
             "description": g.description or "Verified listing posted on UNIGIG.",
+            "requirements": g.requirements or "",
         })
     return Response({"results": results})
 
@@ -1039,6 +1043,37 @@ def company_report_student(request):
     return Response({"id": report.pk, "detail": "Account report sent to administrators."}, status=status.HTTP_201_CREATED)
 
 
+def _profile_completion(user, profile):
+    checks = [
+        bool(user.first_name.strip()),
+        bool(user.email.strip()),
+        bool(profile.phone.strip()),
+        bool(profile.college.strip()),
+        bool(profile.course.strip()),
+        bool(profile.skills.strip()),
+        bool(profile.education.strip() or profile.qualifications.strip()),
+        bool(profile.experience.strip()),
+        bool(profile.resume),
+        bool(profile.profile_photo),
+    ]
+    return int(round((sum(checks) / len(checks)) * 100))
+
+
+def _serve_private_file(file_field, display_name, fallback_ctype="application/octet-stream"):
+    if not file_field:
+        raise Http404("File not uploaded")
+    private_root = Path(settings.PRIVATE_MEDIA_ROOT).resolve()
+    file_path = Path(file_field.path).resolve()
+    if private_root not in file_path.parents or not file_path.is_file():
+        raise Http404("File unavailable")
+    ctype = mimetypes.guess_type(display_name)[0] or fallback_ctype
+    safe_name = Path(display_name).name.replace('"', "")
+    response = FileResponse(file_path.open("rb"), content_type=ctype)
+    response["Content-Disposition"] = f'inline; filename="{safe_name}"'
+    response["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
 @api_view(["GET", "PATCH"])
 @permission_classes([IsAuthenticated])
 def job_seeker_profile(request):
@@ -1058,6 +1093,11 @@ def job_seeker_profile(request):
             if Path(resume.name).suffix.lower() not in {".pdf", ".doc", ".docx"} or resume.size > MAX_DOC_SIZE_BYTES:
                 return Response({"detail": "Resume must be a PDF or Word document up to 5 MB."}, status=status.HTTP_400_BAD_REQUEST)
             profile.resume = resume
+        photo = request.FILES.get("profile_photo")
+        if photo:
+            if Path(photo.name).suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp"} or photo.size > 3 * 1024 * 1024:
+                return Response({"detail": "Profile photo must be JPG, PNG, or WEBP up to 3 MB."}, status=status.HTTP_400_BAD_REQUEST)
+            profile.profile_photo = photo
         profile.save()
         if "first_name" in request.data or "last_name" in request.data:
             request.user.save(update_fields=["first_name", "last_name"])
@@ -1065,6 +1105,7 @@ def job_seeker_profile(request):
         "name": f"{request.user.first_name} {request.user.last_name}".strip() or request.user.username,
         "first_name": request.user.first_name,
         "last_name": request.user.last_name,
+        "username": request.user.username,
         "email": request.user.email,
         "phone": profile.phone,
         "skills": profile.skills,
@@ -1074,7 +1115,149 @@ def job_seeker_profile(request):
         "qualifications": profile.qualifications,
         "experience": profile.experience,
         "has_resume": bool(profile.resume),
+        "resume_name": Path(profile.resume.name).name if profile.resume else "",
+        "resume_url": "/api/job-seeker/resume/view/" if profile.resume else "",
+        "has_photo": bool(profile.profile_photo),
+        "avatar_url": "/api/job-seeker/avatar/" if profile.profile_photo else "",
+        "verification_status": profile.verification_status,
+        "profile_completion": _profile_completion(request.user, profile),
     })
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def job_seeker_avatar(request):
+    profile = getattr(request.user, "profile", None)
+    if not profile or profile.role != "job_seeker":
+        return Response({"detail": "A job seeker account is required."}, status=status.HTTP_403_FORBIDDEN)
+    return _serve_private_file(profile.profile_photo, Path(profile.profile_photo.name).name, "image/png")
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def job_seeker_resume_view(request):
+    profile = getattr(request.user, "profile", None)
+    if not profile or profile.role != "job_seeker":
+        return Response({"detail": "A job seeker account is required."}, status=status.HTTP_403_FORBIDDEN)
+    return _serve_private_file(profile.resume, Path(profile.resume.name).name, "application/pdf")
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def job_seeker_document_view(request, document_id):
+    profile = getattr(request.user, "profile", None)
+    if not profile or profile.role != "job_seeker":
+        return Response({"detail": "A job seeker account is required."}, status=status.HTTP_403_FORBIDDEN)
+    try:
+        doc = profile.student_documents.get(pk=document_id)
+    except StudentDocument.DoesNotExist:
+        raise Http404("Document not found")
+    return _serve_private_file(doc.file, doc.original_name, doc.content_type or "application/octet-stream")
+
+
+@api_view(["GET", "POST", "DELETE"])
+@permission_classes([IsAuthenticated])
+def job_seeker_saved_jobs(request, gig_id=None):
+    profile = getattr(request.user, "profile", None)
+    if not profile or profile.role != "job_seeker":
+        return Response({"detail": "A job seeker account is required."}, status=status.HTTP_403_FORBIDDEN)
+    if request.method == "GET":
+        rows = SavedJob.objects.filter(user=request.user).select_related("gig", "gig__employer__profile", "gig__category")
+        return Response({"results": [
+            {
+                "id": s.pk,
+                "gig_id": s.gig_id,
+                "title": s.gig.title,
+                "company": s.gig.employer.profile.company_name or s.gig.employer.username,
+                "location": s.gig.location,
+                "category": s.gig.category.name,
+                "gig_type": s.gig.gig_type,
+                "pay_amount": _format_money(s.gig.pay_amount),
+                "pay_basis": s.gig.pay_basis,
+                "timing": s.gig.timing,
+                "status": s.gig.status,
+                "saved_at": timezone.localtime(s.created_at).strftime("%d %b %Y"),
+            }
+            for s in rows
+        ]})
+    if request.method == "DELETE":
+        target_id = gig_id or request.data.get("gig_id")
+        deleted, _ = SavedJob.objects.filter(user=request.user, gig_id=target_id).delete()
+        if not deleted:
+            return Response({"detail": "Saved job not found."}, status=status.HTTP_404_NOT_FOUND)
+        return Response({"detail": "Removed from saved jobs."})
+    target_id = gig_id or request.data.get("gig_id")
+    try:
+        gig = Gig.objects.get(pk=target_id, status="open")
+    except (Gig.DoesNotExist, TypeError, ValueError):
+        return Response({"detail": "Job vacancy not found."}, status=status.HTTP_404_NOT_FOUND)
+    SavedJob.objects.get_or_create(user=request.user, gig=gig)
+    return Response({"detail": "Job saved.", "gig_id": gig.pk}, status=status.HTTP_201_CREATED)
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def job_seeker_notifications(request):
+    profile = getattr(request.user, "profile", None)
+    if not profile or profile.role != "job_seeker":
+        return Response({"detail": "A job seeker account is required."}, status=status.HTTP_403_FORBIDDEN)
+    items = []
+    for a in Announcement.objects.filter(is_active=True, audience__in=["all", "job_seekers"])[:6]:
+        items.append({
+            "type": "announcement",
+            "priority": a.priority,
+            "title": a.title,
+            "message": a.message,
+            "time": timezone.localtime(a.created_at).strftime("%d %b, %I:%M %p"),
+        })
+    for inv in GigInvitation.objects.filter(applicant=request.user, status="sent").select_related("gig", "gig__employer__profile")[:4]:
+        items.append({
+            "type": "emergency",
+            "priority": "urgent",
+            "title": f"Emergency Alert: {inv.gig.title}",
+            "message": f"{inv.gig.employer.profile.company_name or inv.gig.employer.username} invited you to apply.",
+            "time": timezone.localtime(inv.created_at).strftime("%d %b, %I:%M %p"),
+        })
+    for iv in Interview.objects.filter(application__applicant=request.user, status="scheduled").select_related("application__gig")[:4]:
+        items.append({
+            "type": "interview",
+            "priority": "important",
+            "title": f"Interview: {iv.application.gig.title}",
+            "message": timezone.localtime(iv.scheduled_at).strftime("%d %b %Y, %I:%M %p"),
+            "time": timezone.localtime(iv.created_at).strftime("%d %b"),
+        })
+    for off in JobOffer.objects.filter(application__applicant=request.user, status="pending").select_related("application__gig")[:4]:
+        items.append({
+            "type": "offer",
+            "priority": "important",
+            "title": f"Job Offer: {off.application.gig.title}",
+            "message": f"₹{_format_money(off.pay_amount)} {off.pay_basis} awaiting your response.",
+            "time": timezone.localtime(off.created_at).strftime("%d %b"),
+        })
+    return Response({"results": items, "count": len(items)})
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def job_seeker_change_password(request):
+    profile = getattr(request.user, "profile", None)
+    if not profile or profile.role != "job_seeker":
+        return Response({"detail": "A job seeker account is required."}, status=status.HTTP_403_FORBIDDEN)
+    current_password = request.data.get("current_password") or ""
+    new_password = request.data.get("new_password") or ""
+    confirm_password = request.data.get("confirm_password") or ""
+    if not request.user.check_password(current_password):
+        return Response({"detail": "Current password is incorrect."}, status=status.HTTP_400_BAD_REQUEST)
+    if new_password != confirm_password:
+        return Response({"detail": "New passwords do not match."}, status=status.HTTP_400_BAD_REQUEST)
+    try:
+        validate_password(new_password, request.user)
+    except DjangoValidationError as exc:
+        return Response({"detail": " ".join(exc.messages)}, status=status.HTTP_400_BAD_REQUEST)
+    request.user.set_password(new_password)
+    request.user.save(update_fields=["password"])
+    update_session_auth_hash(request, request.user)
+    return Response({"detail": "Password updated successfully."})
 
 
 @api_view(["GET", "POST", "DELETE"])
@@ -1085,7 +1268,7 @@ def job_seeker_documents(request, document_id=None):
         return Response({"detail": "A job seeker account is required."}, status=status.HTTP_403_FORBIDDEN)
     if request.method == "GET":
         return Response({"results": [
-            {"id": doc.pk, "name": doc.original_name, "size": doc.file_size, "uploaded_at": timezone.localtime(doc.uploaded_at).strftime("%d %b %Y")}
+            {"id": doc.pk, "name": doc.original_name, "size": doc.file_size, "view_url": f"/api/job-seeker/documents/{doc.pk}/view/", "uploaded_at": timezone.localtime(doc.uploaded_at).strftime("%d %b %Y")}
             for doc in profile.student_documents.all()
         ]})
     if request.method == "DELETE":
@@ -1373,12 +1556,27 @@ def job_seeker_review_company(request, application_id):
     return Response({"id": review.pk, "detail": "Company feedback submitted."}, status=status.HTTP_201_CREATED)
 
 
-@api_view(["POST"])
+@api_view(["GET", "POST"])
 @permission_classes([IsAuthenticated])
 def job_seeker_report(request):
     profile = getattr(request.user, "profile", None)
     if not profile or profile.role != "job_seeker":
         return Response({"detail": "A job seeker account is required."}, status=status.HTTP_403_FORBIDDEN)
+    if request.method == "GET":
+        rows = Report.objects.filter(reported_by=request.user).order_by("-created_at")
+        return Response({"results": [
+            {
+                "id": r.pk,
+                "target_type": r.get_target_type_display(),
+                "target_label": r.target_label,
+                "reason": r.reason,
+                "status": r.status,
+                "status_label": r.get_status_display(),
+                "resolution_note": r.resolution_note,
+                "created_at": timezone.localtime(r.created_at).strftime("%d %b %Y"),
+            }
+            for r in rows
+        ]})
     reason = str(request.data.get("reason", "")).strip()
     if len(reason) < 10:
         return Response({"detail": "Please describe the concern in at least 10 characters."}, status=status.HTTP_400_BAD_REQUEST)

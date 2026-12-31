@@ -55,6 +55,7 @@ class UserProfile(models.Model):
     education = models.TextField(blank=True)
     qualifications = models.TextField(blank=True)
     experience = models.TextField(blank=True)
+    profile_photo = models.FileField(storage=private_media_storage, upload_to="profile_photos/", blank=True)
     resume = models.FileField(storage=private_media_storage, upload_to="resumes/", blank=True)
     document_label = models.CharField(max_length=120, blank=True)
     document_ref = models.CharField(max_length=180, blank=True)
@@ -106,6 +107,25 @@ class StudentDocument(models.Model):
 
     class Meta:
         ordering = ["-uploaded_at"]
+
+
+class SavedJob(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="saved_jobs"
+    )
+    gig = models.ForeignKey(
+        "Gig", on_delete=models.CASCADE, related_name="saved_by"
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["user", "gig"], name="unique_saved_job")
+        ]
+
+    def __str__(self):
+        return f"{self.user.username} saved {self.gig.title}"
 
 
 class Category(models.Model):

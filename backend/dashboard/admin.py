@@ -7,7 +7,9 @@ from .models import (
     Gig,
     Report,
     Review,
+    SavedJob,
     SecurityEvent,
+    StudentDocument,
     Transaction,
     UserProfile,
     VerificationDocument,
@@ -95,6 +97,12 @@ class SecurityEventAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+@admin.register(SavedJob)
+class SavedJobAdmin(admin.ModelAdmin):
+    list_display = ("user", "gig", "created_at")
+    search_fields = ("user__username", "gig__title")
 
 
 @admin.register(VerificationDocument)
